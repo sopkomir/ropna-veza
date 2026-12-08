@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ropná veža – čo všetko je z ropy?</title>
+<meta name="description" content="Interaktívna 3D appka pre chémiu: cesta kvapky ropy rafinériou, frakčná destilácia, krakovanie, plasty, pokusy a hra Je to z ropy?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e16; --bg2:#111827; --card:#141b28; --card2:#1a2333; --line:#2c3a55;
+  --tx:#f2f6fc; --mu:#b7c3d6; --ac:#ffb020; --ac2:#ff8a00; --tq:#38e1d6; --ok:#34d399; --err:#fb7185;
+  --gas:#8ecbff; --ben:#ffe066; --pet:#ffb020; --naf:#ff7a3d; --zvy:#c2552a;
+  --r:22px; --hh:60px;
+  --fd:'Manrope',system-ui,sans-serif; --fh:'Unbounded','Manrope',sans-serif; --fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fd);font-size:16px;font-weight:500;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(60vw 50vh at 15% 0%,color-mix(in srgb,var(--ac2) 14%,transparent),transparent 70%),
+  radial-gradient(50vw 40vh at 100% 30%,color-mix(in srgb,var(--tq) 9%,transparent),transparent 70%),
+  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/28px 28px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/28px 28px}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2{font-family:var(--fh);font-weight:700;line-height:1.12;margin:0 0 .4em;letter-spacing:-.01em}h3{font-weight:800;line-height:1.2;margin:0 0 .4em}
+a{color:var(--tq)}
+.mono{font-family:var(--fm)}
+.hidden{display:none!important}
+/* hlavička */
+header{position:sticky;top:0;z-index:50;height:var(--hh);display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0}
+.logo b{font-family:var(--fm);letter-spacing:.22em;font-size:14px;color:var(--ac)}
+.logo small{display:block;font-family:var(--fm);font-size:10px;letter-spacing:.18em;color:var(--mu);font-weight:400}
+header .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
+.ib:hover{border-color:var(--ac)}
+.ib svg{width:22px;height:22px}
+main{position:relative;z-index:1}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+/* karty a tlačidlá */
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;border:0;font-weight:700;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));color:#1b1104;box-shadow:0 6px 20px color-mix(in srgb,var(--ac2) 35%,transparent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.tq{background:linear-gradient(135deg,#5ff0e6,var(--tq));color:#04201e;box-shadow:0 6px 20px color-mix(in srgb,var(--tq) 30%,transparent)}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.btn svg{width:18px;height:18px}
+.eyebrow{font-family:var(--fm);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--fm);font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid #33415c;background:var(--card);color:#d3dbe8}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px}
+.sec-h .no{font-family:var(--fm);color:var(--ac);font-size:14px}
+.sec-h h2{font-size:20px;margin:0}
+/* hero */
+.hero{display:grid;gap:18px;grid-template-columns:1fr;overflow:hidden;position:relative;padding:0}
+.hero .txt{padding:22px 20px 24px}
+.hero h1{font-size:clamp(28px,4.6vw,48px);letter-spacing:-.025em;margin:.35em 0 .45em}
+.hero h1 .nw{white-space:nowrap}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#d3dbe8;max-width:52ch;font-size:17px}
+.hero .scene{min-height:320px;background:radial-gradient(120% 90% at 60% 100%,#1b1f2e,#070b14)}
+.hero .scene svg{width:100%;height:100%;display:block}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr 1fr}.hero .txt{padding:40px 36px}}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.prog{height:10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin:14px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--tq),var(--ok));width:0;transition:width .6s}
+/* mapa zastávok */
+.route{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.stopc{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 14px 14px 64px;min-height:86px;overflow:hidden}
+.stopc .n{position:absolute;left:14px;top:14px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--fm);font-weight:700;color:#130c03}
+.stopc b{display:block}
+.stopc span{font-size:13px;color:var(--mu)}
+.stopc.lock{opacity:.55}
+.stopc .st{position:absolute;right:10px;top:10px;width:22px;height:22px}
+.stamp{position:absolute;right:-6px;bottom:6px;transform:rotate(-12deg);font-family:var(--fm);font-size:10px;letter-spacing:.15em;color:var(--ok);border:2px solid var(--ok);border-radius:8px;padding:2px 6px;opacity:.85}
+.labgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.labc{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.labc .em{font-size:30px;line-height:1}
+.labc b{display:block}
+.labc span{font-size:13px;color:var(--mu)}
+.safety{display:inline-block;margin-top:6px;font-family:var(--fm);font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid}
+.s1{color:var(--ok);border-color:var(--ok)}.s2{color:var(--ac);border-color:var(--ac)}.s3{color:var(--err);border-color:var(--err)}
+.goal{font-size:14px;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px dashed var(--line)}.goal b{color:var(--ac)}
+details.d3{margin:0 0 14px;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}details.d3 summary{cursor:pointer;color:var(--tq);min-height:30px}
+.frb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.frb button{min-height:40px;border-radius:99px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card));padding:4px 12px;font-size:13px}
+.stamp.help{color:var(--ac);border-color:var(--ac)}
+.exq{font-size:17px;font-weight:600}.area{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin:10px 0}.area span:nth-child(2n){font-family:var(--fm);color:var(--ac)}
+/* cesta – 3D */
+#journey{position:fixed;left:0;right:0;bottom:0;top:var(--hh);z-index:5;display:grid;grid-template-rows:42% 58%;background:var(--bg)}
+@media(min-width:900px){#journey{grid-template-rows:none;grid-template-columns:1fr minmax(380px,460px)}}
+#view{position:relative;overflow:hidden;background:#070b14;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.hud .pill{font-family:var(--fm);font-size:12px;letter-spacing:.08em;padding:6px 10px;border-radius:99px;background:rgba(7,11,20,.75);border:1px solid var(--line)}
+.therm{position:absolute;right:10px;top:10px;bottom:34px;width:34px;border-radius:99px;border:1px solid var(--line);background:rgba(7,11,20,.7);pointer-events:none;padding:6px 0;display:flex;flex-direction:column;align-items:center}
+.therm .bar{flex:1;width:8px;border-radius:9px;background:linear-gradient(180deg,var(--gas),var(--ben),var(--pet),var(--naf),#ff3b1f);position:relative}
+.therm .mk{position:absolute;left:-6px;width:20px;height:4px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff;transition:top .8s}
+.therm small{font-family:var(--fm);font-size:9px;color:var(--mu)}
+.hint3d{position:absolute;left:10px;bottom:8px;font-family:var(--fm);font-size:11px;color:var(--mu);pointer-events:none}
+.schema{position:absolute;right:52px;bottom:8px;font-family:var(--fm);font-size:10px;letter-spacing:.15em;color:var(--mu);border:1px solid var(--line);border-radius:6px;padding:1px 6px;pointer-events:none}
+#panel{overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 40px;border-top:1px solid var(--line);background:linear-gradient(180deg,#0e1420,var(--bg))}
+@media(min-width:900px){#panel{border-top:0;border-left:1px solid var(--line);padding:18px 18px 50px}}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
+.pills button{flex:none;min-width:44px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-family:var(--fm);font-size:13px;display:flex;align-items:center;gap:4px;padding:0 12px}
+.pills button.on{border-color:var(--ac);color:var(--ac)}
+.pills button.dn{color:var(--ok)}
+.pills button:disabled{opacity:.4;cursor:default}
+.pills svg{width:14px;height:14px}
+.stoph{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.stoph h2{font-size:22px;margin:0}
+.ring{width:46px;height:46px;flex:none}
+.guide{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.guide .av{width:64px;height:64px;flex:none}
+.bubble{position:relative;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:15px}
+.bubble:before{content:"";position:absolute;left:-7px;top:20px;width:12px;height:12px;background:var(--card2);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.bubble .rd{margin-top:8px}
+.prods{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.prod{font-size:13px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.fact{border-left:4px solid var(--tq);background:color-mix(in srgb,var(--tq) 8%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+.fact b{color:var(--tq)}
+.task{margin-top:4px}
+.task h3{font-size:18px}
+.task .q{margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.opt:hover{border-color:var(--tq)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.bad{border-color:var(--err);background:color-mix(in srgb,var(--err) 14%,var(--card))}
+.fb{min-height:24px;margin-top:10px;font-weight:600;font-size:15px}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--err)}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.why{margin-top:10px;font-size:14px;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.help{margin-top:10px;font-size:14px;color:var(--mu)}
+details.help summary{cursor:pointer;color:var(--tq);min-height:32px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.sorter{display:grid;gap:6px}
+.sitem{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.sitem .t{flex:1}
+.sitem .ix{font-family:var(--fm);color:var(--ac);width:20px}
+.sitem button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;padding:0}
+.sitem button svg{width:18px;height:18px}
+.sitem.ok{border-color:var(--ok)} .sitem.bad{border-color:var(--err)}
+input[type=range]{width:100%;accent-color:var(--ac);height:36px}
+.big{font-family:var(--fm);font-size:34px;font-weight:700;color:var(--ac);text-align:center;margin:6px 0}
+.vbars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.vbar{border-radius:10px;border:1px solid var(--line);padding:6px 4px;text-align:center;font-size:12px;background:var(--card);transition:.3s}
+.vbar .dot{font-size:20px;display:block;height:26px}
+.vbar.vap{box-shadow:0 0 0 2px var(--c) inset;background:color-mix(in srgb,var(--c) 18%,var(--card))}
+.mtower{display:grid;gap:4px;max-width:340px;margin:8px auto}
+.mtower button{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--c) 14%,var(--card));font-size:14px}
+.mtower button span{font-family:var(--fm);font-size:12px;color:var(--mu)}
+.mtower button.ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.mtower button.bad{border-color:var(--err)}
+.mtower .cap{height:14px;border-radius:30px 30px 4px 4px;background:var(--card2);border:1px solid var(--line)}
+.mol{text-align:center;padding:10px;border-radius:14px;background:var(--card2);border:1px dashed var(--line);margin-bottom:6px}
+.mol b{font-family:var(--fm);font-size:22px;color:var(--ac)}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pairs .col{display:grid;gap:8px;align-content:start}
+.pbtn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 10px;font-size:14px;text-align:left}
+.pbtn.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.pbtn.done{border-color:var(--ok);opacity:.6}
+.pbtn.bad{border-color:var(--err)}
+input.num{font:inherit;font-family:var(--fm);font-size:22px;width:110px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);text-align:center}
+.poly{width:100%;height:auto;display:block;background:var(--bg2);border-radius:14px;border:1px solid var(--line)}
+.poly .m{cursor:pointer}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bin{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;padding:6px}
+.bin small{display:block;font-weight:400;color:var(--mu);font-size:11px}
+.item{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
+.item .em{font-size:44px;line-height:1}
+.item b{font-size:18px}
+.donebox{margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.donebox h3{color:var(--ok);font-size:17px}
+.gl{border-bottom:1.5px dotted var(--tq);cursor:help;color:inherit}
+/* sheet */
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;max-height:82vh;overflow-y:auto;background:var(--card2);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:10px 18px 28px;max-width:720px;margin:0 auto;transform:translateY(0);transition:transform .25s}
+#sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+#sheet .x{position:sticky;top:0;float:right}
+.gloss dt{font-weight:700;color:var(--tq);margin-top:10px}
+.gloss dd{margin:2px 0 0;color:var(--tx);font-size:15px}
+.steps{padding-left:20px}.steps li{margin:4px 0}
+/* intro zastávky */
+#intro{position:fixed;inset:0;z-index:90;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 50%,rgba(10,14,22,.82),rgba(10,14,22,.97));pointer-events:none;opacity:0;transition:opacity .35s}
+#intro.on{opacity:1}
+#intro .num{font-family:var(--fm);font-size:clamp(110px,26vw,220px);font-weight:700;line-height:.9;color:transparent;-webkit-text-stroke:2px var(--ac)}
+#intro .l{opacity:0;filter:blur(8px);transform:translateY(8px);transition:all .5s}
+#intro.on .l{opacity:1;filter:none;transform:none}
+#intro .l2{transition-delay:.15s}#intro .l3{transition-delay:.3s}
+#intro .nm{font-family:var(--fh);font-size:clamp(26px,5.5vw,42px);font-weight:700}
+/* odznak */
+.badge{max-width:620px;margin:0 auto;text-align:center;padding:26px 20px;border-radius:26px;border:2px solid var(--ac);background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--ac) 18%,var(--card)),var(--card))}
+.badge h2{font-size:26px}
+.badge .nm{font-family:var(--fm);font-size:22px;color:var(--ac);margin:6px 0}
+.badge input{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);width:min(320px,100%);text-align:center}
+footer{color:var(--mu);font-size:13px;text-align:center;padding:20px}
+@media(max-width:640px){.hint3d{display:none}.logo small{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,footer,#homeExtra,.noprint{display:none!important}body:before{display:none}body{background:#fff;color:#000}.badge{border-color:#000;background:#fff}.badge .nm{color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <button class="logo" id="logoBtn" aria-label="Domov">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ecbff"/><stop offset=".35" stop-color="#ffe066"/><stop offset=".7" stop-color="#ff7a3d"/><stop offset="1" stop-color="#c2552a"/></linearGradient></defs><rect x="13" y="4" width="14" height="32" rx="7" fill="url(#lg1)"/><path d="M13 12h14M13 18h14M13 24h14M13 30h14" stroke="#0a0e16" stroke-width="1.6"/><path d="M27 10h6v6M27 22h7" stroke="#93a1b8" stroke-width="2" fill="none"/><circle cx="8" cy="31" r="4" fill="#111" stroke="#ffb020" stroke-width="1.5"/></svg>
+    <span><b>ROPNÁ VEŽA</b><small>ZAVRETÁ ŠKOLA · CHÉMIA</small></span>
+  </button>
+  <div class="sp"></div>
+  <button class="ib" id="labBtn" aria-label="Laboratórium pokusov" title="Pokusy"></button>
+  <button class="ib" id="glossBtn" aria-label="Slovník pojmov" title="Slovník"></button>
+  <button class="ib" id="sndBtn" aria-label="Zvuk" title="Zvuk"></button>
+</header>
+
+<main id="home">
+  <div class="wrap">
+    <section class="card hero">
+      <div class="txt">
+        <div class="eyebrow">Rafinéria · cesta kvapky ropy</div>
+        <h1>Čo všetko je <span class="nw"><em>z ropy</em>?</span></h1>
+        <p>Mikina, žuvačka, voskovky aj tabletka proti horúčke. Sprevádzaj kvapku ropy Oli cez 3D destilačnú vežu: od ložiska hlboko pod zemou až do tvojej izby. Na každej zastávke ťa čaká úloha, ktorá odomkne ďalšie poschodie.</p>
+        <div class="chips"><span class="chip">8 zastávok</span><span class="chip">3D veža</span><span class="chip">6 pokusov</span><span class="chip">ŠVP 2023 · 3. cyklus</span></div>
+        <div class="prog" aria-hidden="true"><i id="homeProg"></i></div>
+        <div class="mono" style="font-size:12px;color:var(--mu)" id="homeProgT"></div>
+        <div class="cta">
+          <button class="btn" id="startBtn"></button>
+          <button class="btn sec" id="labBtn2">Laboratórium pokusov</button>
+        </div>
+      </div>
+      <div class="scene" id="heroScene"></div>
+    </section>
+    <div id="homeExtra">
+      <div class="sec-h"><span class="no">01</span><h2>Cesta vežou</h2></div>
+      <div class="route" id="route"></div>
+      <div class="sec-h"><span class="no">02</span><h2>Pokusy do triedy aj domov</h2></div>
+      <div class="labgrid" id="labGridHome"></div>
+      <div class="sec-h"><span class="no">03</span><h2>Pre učiteľov</h2></div>
+      <div class="card" style="font-size:15px;color:var(--mu)">
+        <p style="margin-top:0"><b style="color:var(--tx)">Chémia 8.–9. ročník:</b> zmesi a ich oddeľovanie, destilácia, bod varu, uhľovodíky (alkány, alkény), polyméry, palivá a ich vplyv na prostredie. Prepojenie s fyzikou (skupenstvá, var, kondenzácia) a geografiou (nerastné suroviny).</p>
+        <p>Úlohy sa pri každom prechode menia (iné molekuly, čísla aj poradie). Pri chybe dostane žiak stopu, po troch chybách môže zobraziť riešenie. Bodkovane podčiarknuté slová otvoria slovník. Postup sa ukladá v prehliadači, bez registrácie.</p>
+        <p>3D model je <b style="color:var(--tx)">schéma</b>, nie fyzikálna simulácia. Teploty a počty uhlíkov pri poschodiach sú orientačné modelové hodnoty: v skutočných rafinériách sa frakcie prekrývajú a ich hranice závisia od druhu ropy a nastavenia zariadenia. Skutočné veže majú desiatky etáží a rafinérie aj ďalšie jednotky.</p>
+        <p><b style="color:var(--tx)">Ciele:</b> žiak vysvetlí, že ropa je zmes; opíše princíp frakčnej destilácie (oddelenie podľa teploty varu, teplotný spád vo veži); priradí frakcie k využitiu; zapíše vzorec alkánu a doplní rovnicu krakovania; vysvetlí vznik polyméru z monoméru; rozlíši výrobky zo surovín z ropy; zhodnotí ropu ako neobnoviteľný zdroj.</p>
+        <p><b style="color:var(--tx)">Otázky na diskusiu po hodine:</b> Čo by sa stalo, keby bola veža hore horúcejšia ako dole? Prečo rafinérie krakujú, keď ropa „sama“ dáva benzín? Ktoré veci z ropy by sme vedeli nahradiť a ktoré ťažko? Prečo má zmysel recyklovať plasty?</p>
+        <p><b style="color:var(--tx)">Výsledky:</b> pri každej zastávke appka rozlišuje „hotovo samostatne“ a „hotovo s pomocou“ (žiak si zobrazil riešenie). Záverečný test má 10 nových otázok s výsledkami podľa oblastí a skóre sa vytlačí na odznak.</p>
+        <p style="margin-bottom:0"><b style="color:var(--tx)">Pokusy:</b> pokus s acetónom je iba demonštrácia učiteľa v laboratóriu s digestorom.</p>
+      </div>
+    </div>
+  </div>
+  <footer>Zavretá škola · www.zavretaskola.sk · postup a výsledky sa ukladajú iba v tomto prehliadači · bez účtov a bez servera na zber výsledkov</footer>
+</main>
+
+<main id="lab" class="hidden">
+  <div class="wrap">
+    <button class="btn sec sm" id="labBack"></button>
+    <div class="sec-h"><span class="no">LAB</span><h2>Laboratórium: pokusy s ropou bez ropy</h2></div>
+    <p style="color:var(--mu);max-width:65ch">Skutočnú ropu ani benzín doma nezahrievame – sú horľavé a ich pary škodia zdraviu. Tieto pokusy ukazujú podobné javy na modeloch z kuchyne a drogérie. Zelený štítok: bezpečné. Žltý štítok: dospelý je pri pokuse celý čas. Červený štítok: iba demonštrácia učiteľa v školskom laboratóriu.</p>
+    <div class="labgrid" id="labGrid"></div>
+  </div>
+</main>
+
+<section id="journey" class="hidden" aria-label="Cesta vežou">
+  <div id="view">
+    <div class="hud"><span class="pill" id="hudStop"></span></div>
+    <div class="therm" aria-hidden="true"><small>30°</small><div class="bar"><div class="mk" id="thermMk"></div></div><small>370°</small></div>
+    <div class="hint3d">ťahaj = otáčanie · koliesko/štipnutie = zoom</div>
+    <div class="schema">SCHÉMA</div>
+  </div>
+  <div id="panel"></div>
+</section>
+
+<div id="intro" aria-hidden="true"><div><div class="num l" id="inNum">0</div><div class="eyebrow l l2" id="inEb"></div><div class="nm l l3" id="inNm"></div></div></div>
+<div id="sheetBg" class="hidden"></div>
+<div id="sheet" class="hidden" role="dialog" aria-modal="true"><div class="grab"></div><button class="ib x" id="sheetX" aria-label="Zavrieť"></button><div id="sheetC"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="three.min.js"><\/script>');</script>
+<script>
+'use strict';
+/* ================== pomocníci ================== */
+const $=s=>document.querySelector(s);
+function el(tag,attrs,...ch){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v===true?'':v);}for(const c of ch.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c));}return e;}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const pl=(n,a,b,c)=>n===1?a:(n>=2&&n<=4?b:c);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const alk=n=>'C'+sub(n)+'H'+sub(2*n+2);
+
+/* ikony */
+const IC={
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 21a2 2 0 0 1 2-2h13v2H6"/><path d="M8 7h7M8 11h5"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/>',
+ son:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+ soff:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>', up:'<path d="M6 15l6-6 6 6"/>', down:'<path d="M6 9l6 6 6-6"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ play:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>', redo:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ print:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>'
+};
+const ic=(n,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const icEl=(n,c)=>{const s=el('span',{html:ic(n,c),style:'display:inline-flex'});return s;};
+
+/* úložisko */
+const KEY='ropna-veza-v1';
+let S={done:{},last:{},help:{},exam:null,name:'',snd:true};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d);}catch(e){}
+S.help=S.help||{};let HELP=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* zvuk */
+let AC=null;
+function beep(ok){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;const seq=ok?[660,880,1175]:[220,170];seq.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(ok?.12:.06,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.22);o.connect(g).connect(AC.destination);o.start(t+i*.09);o.stop(t+i*.09+.25);});}catch(e){}}
+function whoosh(){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(420,t+.7);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.85);}catch(e){}}
+function speak(txt){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/\[\[([^\]|]+)\|?([^\]]*)\]\]/g,(m,a,b)=>b||a));u.lang='sk-SK';u.rate=.98;const v=speechSynthesis.getVoices().find(v=>/^sk/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+
+/* ================== obsah ================== */
+const FR=[ // zhora nadol
+ {id:'plyny',n:'Plyny',t:'pod 30 °C',lo:-200,hi:30,c:'#8ecbff',C:'C₁–C₄',y:10.6},
+ {id:'benzin',n:'Benzín',t:'30–180 °C',lo:30,hi:180,c:'#ffe066',C:'C₅–C₁₀',y:8.4},
+ {id:'petrolej',n:'Petrolej',t:'180–250 °C',lo:180,hi:250,c:'#ffb020',C:'C₁₀–C₁₆',y:6.2},
+ {id:'nafta',n:'Motorová nafta',t:'250–350 °C',lo:250,hi:350,c:'#ff7a3d',C:'C₁₄–C₂₀',y:4.0},
+ {id:'zvysok',n:'Zvyšok – mazut',t:'nad 350 °C',lo:350,hi:9999,c:'#c2552a',C:'C₂₀ a viac',y:1.8}
+];
+const frById=id=>FR.find(f=>f.id===id);
+const frOf=bp=>FR.find(f=>bp<f.hi);
+const ALK=[[3,'propán',-42],[4,'bután',-1],[5,'pentán',36],[6,'hexán',69],[7,'heptán',98],[8,'oktán',126],[9,'nonán',151],[10,'dekán',174],[11,'undekán',196],[12,'dodekán',216],[13,'tridekán',235],[14,'tetradekán',254],[16,'hexadekán',287],[18,'oktadekán',317],[20,'ikozán',343],[24,'tetrakozán',391],[30,'triakontán',450]];
+
+const GL={
+ 'ropa':'Hustá tmavá kvapalina z hlbín Zeme. Je to zmes tisícov rôznych uhľovodíkov – krátkych aj veľmi dlhých molekúl – a malého množstva ďalších látok.',
+ 'uhľovodík':'Látka, ktorej molekuly sú zložené iba z atómov uhlíka (C) a vodíka (H). Napríklad metán CH₄ alebo oktán C₈H₁₈.',
+ 'zmes':'Viac látok pomiešaných dokopy. Každá si zachováva svoje vlastnosti, preto sa dajú oddeliť – napríklad destiláciou.',
+ 'frakcia':'Časť ropy, ktorá vrie v určitom rozpätí teplôt. Nie je to jedna látka, ale zmes podobne veľkých molekúl. Hranice frakcií nie sú ostré – prekrývajú sa a závisia od druhu ropy aj od nastavenia rafinérie.',
+ 'destilácia':'Oddeľovanie zložiek zmesi podľa teploty varu: zmes zohrejeme, pary odvedieme a ochladíme, aby skondenzovali.',
+ 'frakčná destilácia':'Destilácia vo vysokej veži: dole je teplo, hore chladnejšie. Zmesi látok s podobnými teplotami varu skondenzujú na rovnakom poschodí.',
+ 'bod varu':'Teplota, pri ktorej látka vrie, teda sa mení na paru v celom objeme. Pri podobných látkach, napríklad alkánoch, platí: čím dlhšia molekula, tým vyšší bod varu. Bod varu závisí aj od tlaku.',
+ 'kondenzácia':'Premena pary na kvapalinu pri ochladení. Opak vyparovania. Napríklad rosa na studenej pokrievke.',
+ 'rafinéria':'Továreň, kde sa ropa delí a upravuje na palivá, oleje, asfalt a suroviny pre chemický priemysel.',
+ 'etáž':'Poschodie vo vnútri destilačnej veže – kovová doska s otvormi, cez ktoré prechádza para a na ktorej sa zbiera kvapalina.',
+ 'krakovanie':'Štiepenie (lámanie) dlhých molekúl uhľovodíkov na kratšie. Katalytické krakovanie využíva katalyzátor a dáva hlavne benzín. Tepelné krakovanie využíva iba vysokú teplotu.',
+ 'parné krakovanie':'Tepelné štiepenie primárneho benzínu alebo etánu za prítomnosti vodnej pary pri veľmi vysokej teplote. Je to hlavný zdroj etylénu a propylénu na výrobu plastov.',
+ 'alkán':'Uhľovodík, v ktorom sú medzi atómami uhlíka iba jednoduché väzby. Vzorec CₙH₂ₙ₊₂, napr. propán C₃H₈.',
+ 'alkén':'Uhľovodík s jednou dvojitou väzbou medzi uhlíkmi. Vzorec CₙH₂ₙ, napr. etylén (etén) C₂H₄.',
+ 'monomér':'Malá molekula, ktorá sa dokáže spájať s ďalšími do dlhého reťazca. Napr. etylén.',
+ 'polymér':'Obrovská molekula z tisícov spojených monomérov. Plasty sú polyméry, napr. polyetylén.',
+ 'polymerizácia':'Chemická reakcia, pri ktorej sa monoméry spájajú do polyméru.',
+ 'viskozita':'Hustota tečenia – ako ťažko kvapalina tečie. Med má veľkú viskozitu, voda malú. Viskozita sa mení s teplotou.',
+ 'vákuová destilácia':'Destilácia pri zníženom tlaku. Látky vtedy vrú pri nižšej teplote, takže sa ťažké molekuly nemusia prehrievať.',
+ 'petrochémia':'Odvetvie chémie, ktoré z ropných surovín a zemného plynu vyrába plasty, vlákna, kaučuk, farby, rozpúšťadlá a východiskové látky pre ďalšiu chémiu, napríklad aj na lieky.',
+ 'parafín':'Biely vosk z dlhých molekúl alkánov. Získava sa ďalším spracovaním ťažkých olejových frakcií. Robia sa z neho sviečky, voskovky aj nátery.',
+ 'vazelína':'Mäkká zmes olejov a voskov z ropy. Vytvára vrstvu, ktorá obmedzuje stratu vody z pokožky.',
+ 'asfalt':'Čierna, veľmi hustá látka zo zvyšku po destilácii. Spolu s kamenivom tvorí povrch ciest.',
+ 'petrolej':'Frakcia približne s 10 až 16 uhlíkmi. Hlavne palivo pre prúdové lietadlá.',
+ 'primárny benzín':'Ľahký benzín priamo z destilácie. Veľká časť ide do petrochémie ako surovina na plasty a chemikálie, časť sa upraví na zložky automobilového benzínu.',
+ 'propán-bután':'Zmes plynov propánu a butánu. Pod tlakom je v bombe kvapalná. Používa sa na grilovanie, varenie, v zapaľovačoch.',
+ 'planktón':'Drobné organizmy (riasy, baktérie, živočíchy), ktoré sa vznášajú vo vode. Zo zvyškov morských organizmov vznikla väčšina ropy.',
+ 'ložisko':'Miesto pod zemou, kde sa nahromadila ropa – v pórovitej hornine pod nepriepustnou vrstvou.',
+ 'barel':'Jednotka objemu ropy: 1 barel = 159 litrov.',
+ 'katalyzátor':'Látka, ktorá urýchli chemickú reakciu, ale sama sa pri nej nespotrebuje.',
+ 'mazut':'Ťažký zvyšok po destilácii ropy. Ďalej sa spracúva vo vákuovej veži alebo sa používa ako lodné palivo.',
+ 'bod vzplanutia':'Najnižšia teplota, pri ktorej sa pary kvapaliny dajú zapáliť. Čím vyšší, tým je kvapalina bezpečnejšia pri manipulácii.'
+};
+const GKEYS=Object.keys(GL);
+function rich(txt){ // [[pojem]] alebo [[pojem|tvar]]
+  const frag=document.createDocumentFragment();let last=0;const re=/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;let m;
+  while((m=re.exec(txt))){frag.append(txt.slice(last,m.index));const k=m[1];frag.append(el('span',{class:'gl',role:'button',tabindex:'0',onclick:()=>openGloss(k),onkeydown:e=>{if(e.key==='Enter')openGloss(k)}},m[2]||k));last=re.lastIndex;}
+  frag.append(txt.slice(last));return frag;
+}
+
+const STOPS=[
+ {id:'lozisko',name:'Ložisko',eb:'Hlboko pod zemou',therm:null,
+  cam:[-6.4,-1.6,12.5],look:[-7.4,-3.4,0],
+  goal:'Ako vznikla ropa, prečo je neobnoviteľná a kde sa drží pod zemou.',
+  d3:'Rez hornín pod povrchom: navrchu pôda a piesok, pod nimi sivá nepriepustná vrstva ílu, pod ňou pórovitá hornina s čiernym ložiskom ropy. Z ložiska vedie rúra k ťažobnej pumpe na povrchu.',
+  story:'Ahoj, som Oli – kvapka [[ropa|ropy]]. Mám vyše 100 miliónov rokov a celý ten čas som ležala hlboko pod zemou v pórovitej hornine, akoby v hubke. Nie, nie som z dinosaurov! Vznikla som zo zvyškov drobného [[planktón|planktónu]] a rias, ktoré klesli na dno dávneho mora. Teraz ma vyčerpajú a pôjdem do [[rafinéria|rafinérie]]. Pomôžeš mi zistiť, čím sa stanem?',
+  prods:['🛢️ surová ropa','⛽ palivá','🧴 plasty','🧪 suroviny pre chémiu'],
+  fact:'Bratislavská rafinéria spracovala v roku 2024 asi <b>4,8 milióna ton ropy</b> a v roku 2025 asi 5,9 milióna ton. Ropa k nám prichádza potrubím – ropovodom.',
+  tasks:['vznik','mytus','vek'],lab:'skvrna'},
+ {id:'pec',name:'Pec',eb:'Ohrev asi na 370 °C',therm:370,
+  cam:[-8.8,3.4,7.6],look:[-4.0,1.5,0],
+  goal:'Že ropa je zmes a jej zložky sa vyparujú pri rôznych teplotách.',
+  d3:'Pec s plameňom ohrieva ropu. Horúca rúra vedie paru do spodku destilačnej veže. Vedľa stojí ťažobná pumpa a komín.',
+  story:'Fíha, tu je horúco! Vieš, že nie som jedna látka? Som [[zmes]] tisícov rôznych [[uhľovodík|uhľovodíkov]] – krátkych aj dlhých molekúl. V peci ma ohrejú asi na 370 °C. Väčšina zo mňa sa zmení na paru a vletí do spodku veže. Kvapalné zostanú len najťažšie molekuly.',
+  prods:['🔥 pec na plyn','🌡️ asi 370 °C','💨 para'],
+  fact:'Pri podobných látkach, napríklad <b>alkánoch</b>, platí: čím dlhšia molekula, tým vyšší [[bod varu]]. Propán (3 uhlíky) vrie pri −42 °C, oktán (8 uhlíkov) pri 126 °C a molekula s 20 uhlíkmi pri 343 °C.',
+  tasks:['teplota','poradie','precoNie'],lab:'rosa'},
+ {id:'zvysok',frac:'zvysok',name:'Dno veže',eb:'Nad 350 °C · C₂₀ a viac',therm:360,
+  goal:'Prečo najťažšie molekuly zostávajú dole a čo sa z nich vyrába.',
+  d3:'Zvýraznené je dno veže. Leží tu tmavá kvapalina – mazut. Para z pece stúpa nahor, ale ťažké molekuly zostávajú dole.',
+  story:'Na dne veže je najteplejšie. Zostávajú tu najdlhšie a najťažšie molekuly – [[mazut]]. Nevyparia sa ani pri 350 °C. Pošlú ich ďalej do [[vákuová destilácia|vákuovej veže]], kde pri nižšom tlaku vrú pri nižšej teplote. Vzniká z nich [[asfalt]] a mazacie oleje a ďalším spracovaním aj [[parafín]] a [[vazelína]].',
+  prods:['🛣️ asfalt na cesty','🏠 strešná lepenka','⚙️ mazacie oleje','🕯️ sviečky','🖍️ voskovky','💋 niektoré balzamy na pery','🚢 lodné palivo'],
+  fact:'Voskovky a mnohé sviečky sú z <b>parafínu</b>. Získava sa ďalším spracovaním ťažkých olejových frakcií – nie je to jednoducho „najspodnejšia vrstva“ ropy.',
+  tasks:['viskozita','zvysokPary','vakuum'],lab:'kvapky'},
+ {id:'nafta',frac:'nafta',name:'Motorová nafta',eb:'≈ 250–350 °C · C₁₄–C₂₀',therm:300,
+  goal:'Ako para vo veži chladne a kde skondenzuje podľa teploty varu.',
+  d3:'Zvýraznené je poschodie motorovej nafty. Svetielka – para – stúpajú zdola a na poschodiach sa zastavujú: tam para skondenzuje a odtečie potrubím do nádrže.',
+  story:'Para stúpa nahor cez dierkované poschodia, [[etáž|etáže]], a postupne chladne. Keď je na poschodí chladnejšie, než je teplota varu molekuly, para [[kondenzácia|skondenzuje]] na kvapalinu. Približne pri 250 až 350 °C sa tu zachytávajú hlavne molekuly so 14 až 20 atómami uhlíka – motorová nafta.',
+  prods:['🚚 kamióny','🚜 traktory','🚌 autobusy','🚢 lode','🔥 vykurovací olej'],
+  fact:'V roku 2019 tvorila motorová nafta asi <b>54 % výroby</b> bratislavskej rafinérie a automobilové benzíny asi 21 % – nafty bolo zhruba 2,5-krát viac.',
+  tasks:['kde','vodiky','slovnaft'],lab:'rosa'},
+ {id:'petrolej',frac:'petrolej',name:'Petrolej',eb:'≈ 180–250 °C · C₁₀–C₁₆',therm:215,
+  goal:'Že teplota vo veži klesá zdola nahor a frakcie sa prekrývajú.',
+  d3:'Zvýraznené je poschodie petroleja v strede veže. Pod ním je teplejšie poschodie nafty, nad ním chladnejšie poschodie benzínu.',
+  story:'O poschodie vyššie je chladnejšie. Molekuly zhruba s 10 až 16 uhlíkmi tu skondenzujú na [[petrolej]]. Ten poháňa prúdové lietadlá – jeden dlhý let cez oceán ho spotrebuje desiatky ton. Kedysi sa ním svietilo v petrolejových lampách.',
+  prods:['✈️ letecké palivo','🪔 petrolejová lampa','🧴 rozpúšťadlá'],
+  fact:'Teploty pri poschodiach sú <b>orientačné</b>. V skutočných rafinériách sa frakcie prekrývajú a ich hranice závisia od druhu ropy a nastavenia veže. Každá [[frakcia]] je zmes.',
+  tasks:['kde','teplPosch','lietadlo'],lab:'rosa'},
+ {id:'benzin',frac:'benzin',name:'Benzín',eb:'≈ 30–180 °C · C₅–C₁₀',therm:105,
+  goal:'Čo je krakovanie, prečo ho rafinérie potrebujú a ako vzniká surovina pre chémiu.',
+  d3:'Zvýraznené je poschodie benzínu vo vrchnej časti veže. Odtiaľ vedie žlté potrubie do nádrže.',
+  story:'Benzín! Ľudia ho chcú veľa, ale z ropy ho samo vytečie málo. Preto chemici lámu dlhé molekuly na kratšie – tomu sa hovorí [[krakovanie]]. A ešte niečo: veľká časť [[primárny benzín|ľahkého benzínu]] sa vôbec nespáli. Ide do [[petrochémia|petrochémie]] ako surovina na plasty, vlákna, farby a východiskové látky pre ďalšiu chémiu.',
+  prods:['🚗 benzín do áut','🧥 fleecová mikina (polyester)','🎨 farby','🧪 suroviny pre chémiu','💊 východiskové látky pre lieky'],
+  fact:'Aspirín ani paracetamol sa nevyrábajú priamo z ropy. Chemici ich vyrábajú z <b>fenolu</b>, ktorý sa získava z benzénu – petrochemickej suroviny z ropy.',
+  tasks:['krak','kde','benzinMalo'],lab:'sviecka'},
+ {id:'plyny',frac:'plyny',name:'Plyny',eb:'Pod 30 °C · C₁–C₄',therm:30,
+  goal:'Ako z malých molekúl vznikajú plasty – od etylénu k polyetylénu.',
+  d3:'Zvýraznený je vrchol veže pod kupolou. Sem vystúpia len najmenšie molekuly. Svetlomodré potrubie vedie do nádrže s plynmi.',
+  story:'Na vrchole veže je najchladnejšie. Dorazia sem len najmenšie molekuly: metán, etán, [[propán-bután|propán a bután]]. Propán-bután poznáš z grilu. A stavebné kocky plastov – [[alkén|alkény]] etylén a propylén – vznikajú hlavne [[parné krakovanie|parným krakovaním]] primárneho benzínu alebo etánu.',
+  prods:['🔥 gril a varič','🔦 zapaľovač','🛍️ igelitka (PE)','🧃 uzáver fľaše (PP)','🧱 kocky stavebnice'],
+  fact:'Na petrochemické suroviny ide asi <b>15 až 16 % ropy</b> na svete (Medzinárodná energetická agentúra, 2023–2024), teda zhruba každý 6. až 7. barel. Väčšina ropy sa spáli ako palivo.',
+  tasks:['polymer','plasty','podiel'],lab:'polystyren'},
+ {id:'domov',name:'Dom z ropy',eb:'Koniec cesty – u teba doma',therm:null,
+  cam:[14.2,3.6,8.6],look:[9.3,1.7,0],
+  goal:'Rozpoznať, čo je zo surovín z ropy, čo len čiastočne a čo vôbec.',
+  d3:'Dom vedľa rafinérie. Okolo neho krúžia predmety z ropných surovín: mikina, zubná kefka, cukrík, voskovka, tabletka, kocka, lopta a kačička.',
+  story:'Moja cesta sa skončila… u teba doma! Som v mikine, v zubnej kefke, v mnohých žuvačkách aj v podrážke topánok. Niekde som len trošku – ako tenký lak alebo fólia. Poďme zistiť, čo všetko je z ropy a čo nie.',
+  prods:['🧥 mikina','🪥 zubná kefka','🍬 žuvačka','👟 podrážky','🧸 hračky'],
+  fact:'Ropa je cenná a neobnoviteľná surovina – keď plast recyklujeme, šetríme ropu aj energiu.',
+  tasks:['dom','pravda'],lab:'vazelina'}
+];
+STOPS.forEach((s,i)=>{s.no=i;if(s.frac){const f=frById(s.frac);s.cam=[7.2,f.y+2.2,12.4];s.look=[0,f.y,0];s.c=f.c;}});
+STOPS[0].c='#7c6a58';STOPS[1].c='#ff5a1f';STOPS[7].c='#38e1d6';
+
+const LAB=[
+ {id:'skvrna',em:'🌊',n:'Ropná škvrna v miske',s:1,link:'Ložisko',
+  goal:'Prečo sa ropa nemieša s vodou a prečo je únik ropy taký zlý?',
+  need:['plytká miska s vodou','2 lyžice oleja na varenie','štipka kakaa (zafarbí olej)','vatový tampón, papierová utierka, kúsok peria','kvapka saponátu'],
+  steps:['V oleji rozmiešaj kakao – máš model ropy. (Skutočnú ropu nikdy nepoužívame.)','Opatrne ho vylej na vodu. Pozoruj, kde zostane.','Skús „ropu“ zozbierať tampónom a utierkou.','Namoč pierko do škvrny a potom ho skús umyť vodou.','Nakoniec kvapni do stredu škvrny saponát.'],
+  see:'Olej zostane na hladine – je ľahší než voda a nemieša sa s ňou. Pierko zlepí a voda ho neumyje. Saponát škvrnu rozbije na malé kvapky.',
+  why:'Kuchynský olej je iba model – ropa sa však správa podobne. Ropa aj olej sú nepolárne látky, voda je polárna, preto sa nemiešajú. Vtáky s naolejovaným perím nevedia lietať ani sa zahriať. Aj preto ropa v ložisku stúpa nahor, až kým ju nezastaví nepriepustná vrstva.'},
+ {id:'rosa',em:'💧',n:'Veža v hrnčeku',s:2,link:'Pec, nafta, petrolej',
+  goal:'Ako para na poschodí veže skondenzuje na kvapalinu?',
+  need:['hrnček horúcej vody (naleje dospelý)','studená pokrievka alebo tanierik','kocky ľadu'],
+  steps:['Dospelý naleje do hrnčeka horúcu vodu.','Na pokrievku polož kocky ľadu a podrž ju nad hrnčekom. Pozor na horúcu paru.','Po minúte pokrievku otoč a pozri sa na spodnú stranu.','Skús to isté s teplou pokrievkou bez ľadu.'],
+  see:'Na studenej pokrievke sa rýchlo vytvoria kvapky vody, na teplej menej alebo žiadne.',
+  why:'Para pri dotyku so studeným povrchom stratí teplo a skondenzuje. Je to analógia, nie frakčná destilácia: v hrnčeku je iba voda, takže sa nič neoddeľuje. Vo veži je každé poschodie inak teplé, a tak tam skondenzujú rôzne látky zo zmesi.'},
+ {id:'kvapky',em:'🏁',n:'Závod kvapiek',s:1,link:'Dno veže',
+  goal:'Prečo ťažké frakcie tečú pomalšie?',
+  need:['podnos alebo doska','voda, olej, sirup alebo med, šampón – všetko pri izbovej teplote','4 lyžičky','mobil so stopkami'],
+  steps:['Nechaj všetky kvapaliny aspoň pol hodiny pri izbovej teplote – viskozita závisí od teploty.','Podnos naklop – podlož ho knihou.','Na hornom okraji kvapni vedľa seba po lyžičke každej kvapaliny naraz.','Najprv tipni poradie, potom odmeraj, ktorá dorazí dolu prvá a ktorá posledná.'],
+  see:'Voda vyhrá, med alebo sirup prídu poslední.',
+  why:'Čím väčšia [[viskozita]], tým pomalšie kvapalina tečie. Pri uhľovodíkoch platí: čím dlhšie molekuly, tým sú viac „zapletené“ a látka je hustejšia. Benzín tečie ako voda, asfalt sa pri izbovej teplote takmer nehýbe. Teplý med tečie rýchlejšie ako studený – preto musia mať všetky kvapaliny rovnakú teplotu.'},
+ {id:'vazelina',em:'💋',n:'Vazelínový štít',s:1,link:'Dno veže, Dom z ropy',
+  goal:'Prečo je vazelína v niektorých balzamoch na pery?',
+  need:['2 plátky jablka','vazelína','papierová utierka','kvapkadlo alebo slamka'],
+  steps:['Jeden plátok jablka natri tenko vazelínou, druhý nechaj tak.','Nechaj ich ležať niekoľko hodín (alebo do rána) vedľa seba.','Na papierovú utierku nakresli vazelínou krúžok a kvapni naň vodu.'],
+  see:'Natretý plátok zvyčajne zostane šťavnatejší a menej sa scvrkne. Výsledok závisí od odrody jablka, teploty a času. Voda na vazelínovom krúžku vytvorí guľôčku a nevsiakne.',
+  why:'Vazelína je zmes dlhých uhľovodíkov z ropy. Vytvorí ochrannú vrstvu, ktorá obmedzuje stratu vody – preto chráni pery pred vysušením. Jablko však úplne neizoluje: aj natretý plátok môže zhnednúť. Je to ten istý dôvod, prečo sa ropa nemieša s vodou.'},
+ {id:'sviecka',em:'🕯️',n:'Čo vznikne, keď horí palivo',s:2,link:'Benzín',
+  goal:'Kam zmizne palivo, keď horí?',
+  need:['čajová sviečka v hliníkovom obale (parafín z ropy)','zápalky (zapáli dospelý)','suchý, nepoškodený sklenený pohár','chňapka','stabilná ohňovzdorná podložka, napr. keramický tanier'],
+  steps:['Priprav miesto: stabilná podložka, žiadne záclony, papiere ani iné horľavé veci nablízku, dlhé vlasy zviazané. Dospelý je pri pokuse celý čas.','Dospelý zapáli sviečku.','Dospelý podrží pohár cez chňapku hore dnom asi 10 cm nad plameňom (nie v plameni) na 3–5 sekúnd. Nepoužívajte prasknutý pohár.','Pozri sa na vnútornú stenu pohára.','Dospelý potom pohár na sviečku opatrne položí – pozoruj plameň.','Pohár aj sviečka sú horúce – nechaj ich vychladnúť a až potom sa ich dotkni.'],
+  see:'Pohár sa zvnútra zahmlí – kvapôčky vody. Prikrytá sviečka po chvíli zhasne.',
+  why:'Pri horení uhľovodíkov vzniká oxid uhličitý a voda. Na horenie je potrebný kyslík – keď sa minie, plameň zhasne. Rovnako horí benzín v motore; oxid uhličitý z palív prispieva k otepľovaniu planéty.'},
+ {id:'polystyren',em:'🫧',n:'Miznúci polystyrén',s:3,link:'Plyny a plasty',
+  goal:'Z čoho je penový polystyrén – a prečo ho je tak veľa?',
+  need:['školské laboratórium s digestorom alebo účinným odsávaním','ochranné okuliare a rukavice','kadička a hodinové sklíčko na prikrytie','malé množstvo acetónu (asi 20 ml)','kúsky penového polystyrénu','žiadne zdroje zapálenia v miestnosti'],
+  steps:['Pokus robí iba učiteľ ako demonštráciu, žiaci sledujú z bezpečnej vzdialenosti.','V digestore naleje do kadičky asi 20 ml acetónu a hneď ju prikryje hodinovým sklíčkom.','Postupne ponára kúsky polystyrénu a kadičku vždy znova prikryje.','Žiaci sledujú, čo sa deje s objemom polystyrénu.','Zvyšky acetónu a hmotu nevylievať do umývadla ani nenechávať voľne odparovať – patria do nádoby na odpad podľa pravidiel školského laboratória.'],
+  see:'Kus polystyrénu „zmizne“ a zostane z neho malá lepkavá hmota.',
+  why:'Penový polystyrén je asi z 98 % vzduch. Acetón rozpustí [[polymér]] a vzduch unikne. Polystyrén sa vyrába zo styrénu – a ten zo surovín, ktoré pochádzajú z ropy. Acetón je prchavý a veľmi horľavý, preto ho doma ani v triede bez digestora nepoužívame.'}
+];
+const SAFE={1:['s1','bezpečné'],2:['s2','s dospelým'],3:['s3','iba učiteľ v laboratóriu']};
+
+/* ================== úlohy ================== */
+function mkFb(box){const f=el('div',{class:'fb','aria-live':'polite'});box.append(f);return{el:f,ok(m){f.className='fb ok';f.textContent='✔ '+m;},bad(m){f.className='fb bad';f.textContent='✘ '+m;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');},clr(){f.className='fb';f.textContent='';}};}
+function errs(box,hint,solve){let n=0;const d=el('details',{class:'help'},el('summary',null,'Potrebuješ nápovedu?'),el('div',null,rich(hint)));box.append(d);const sb=el('button',{class:'btn sec sm hidden',style:'margin-top:8px',onclick:()=>{sb.classList.add('hidden');n=0;HELP=true;solve();}},'Ukáž riešenie');box.append(sb);return()=>{n++;if(n===1)d.open=true;if(n>=3)sb.classList.remove('hidden');};}
+function why(box,txt){box.append(el('div',{class:'why'},rich(txt)));}
+
+/* multiple choice */
+function mc(box,q,opts,correct,expl,hint,done){
+  box.append(el('p',{class:'q'},rich(q)));
+  const o=el('div',{class:'opts'});box.append(o);const fb=mkFb(box);let fin=false;
+  const err=errs(box,hint,()=>{[...o.children].forEach(b=>{if(b.dataset.k==='1')b.click();});});
+  shuffle(opts.map((t,i)=>({t,k:i===correct?1:0}))).forEach(x=>{
+    const b=el('button',{class:'opt','data-k':x.k},x.t);
+    b.onclick=()=>{if(fin)return;b.setAttribute('aria-label',x.t+(x.k?' – správne':' – nesprávne'));if(x.k){fin=true;b.classList.add('ok');fb.ok('Správne!');beep(1);why(box,expl);done();}else{b.classList.add('bad');fb.bad('To nie. Skús ešte raz.');beep(0);err();}};
+    o.append(b);
+  });
+}
+/* zoraďovanie */
+function sorter(box,q,items,hint,expl,done,lbl){
+  box.append(el('p',{class:'q'},rich(q)));
+  let cur=shuffle(items.map((t,i)=>({t,i})));
+  if(cur.every((x,i)=>x.i===i))cur.reverse();
+  const L=el('div',{class:'sorter'});box.append(L);
+  if(lbl)box.append(el('div',{class:'mono',style:'font-size:12px;color:var(--mu);display:flex;justify-content:space-between;margin-top:4px'},el('span',null,'↑ '+lbl[0]),el('span',null,lbl[1]+' ↓')));
+  const draw=(mark)=>{L.innerHTML='';cur.forEach((x,k)=>{const r=el('div',{class:'sitem'+(mark?(x.i===k?' ok':' bad'):'')},el('span',{class:'ix'},k+1+'.'),el('span',{class:'t'},x.t),
+    el('button',{'aria-label':'Posunúť vyššie',disabled:k===0,html:ic('up'),onclick:()=>{[cur[k-1],cur[k]]=[cur[k],cur[k-1]];draw();}}),
+    el('button',{'aria-label':'Posunúť nižšie',disabled:k===cur.length-1,html:ic('down'),onclick:()=>{[cur[k+1],cur[k]]=[cur[k],cur[k+1]];draw();}}));L.append(r);});};
+  draw();
+  const fb=mkFb(box);let fin=false;
+  const chk=el('button',{class:'btn',onclick:()=>{if(fin)return;const good=cur.every((x,i)=>x.i===i);draw(true);if(good){fin=true;chk.disabled=true;fb.ok('Presne tak!');beep(1);why(box,expl);done();}else{const n=cur.filter((x,i)=>x.i===i).length;fb.bad(`Na správnom mieste: ${n} z ${cur.length}. Zelené nechaj, červené presuň.`);beep(0);err();}}},'Skontrolovať');
+  const row=el('div',{class:'row'},chk);box.insertBefore(row,fb.el);
+  const err=errs(box,hint,()=>{cur.sort((a,b)=>a.i-b.i);draw();chk.click();});
+}
+/* páry */
+function pairs(box,q,list,expl,done){
+  box.append(el('p',{class:'q'},rich(q)));
+  const P=el('div',{class:'pairs'}),A=el('div',{class:'col'}),B=el('div',{class:'col'});P.append(A,B);box.append(P);
+  const fb=mkFb(box);let sel=null,left=list.length;
+  const L=shuffle(list.map((p,i)=>({t:p[0],i}))),R=shuffle(list.map((p,i)=>({t:p[1],i})));
+  const err=errs(box,'Spýtaj sa: na čo by som túto látku potreboval doma alebo na ulici?',()=>{list.forEach((p,i)=>{const a=A.querySelector(`[data-i="${i}"]`),b=B.querySelector(`[data-i="${i}"]`);if(!a.classList.contains('done')){a.click();b.click();}});});
+  L.forEach(x=>A.append(el('button',{class:'pbtn','data-i':x.i,onclick:e=>{if(e.currentTarget.classList.contains('done'))return;A.querySelectorAll('.sel').forEach(b=>b.classList.remove('sel'));sel=x.i;e.currentTarget.classList.add('sel');}},x.t)));
+  R.forEach(x=>B.append(el('button',{class:'pbtn','data-i':x.i,onclick:e=>{const b=e.currentTarget;if(b.classList.contains('done'))return;if(sel==null){fb.bad('Najprv ťukni na položku vľavo.');return;}
+    if(sel===x.i){b.classList.add('done');A.querySelector(`[data-i="${sel}"]`).classList.replace('sel','done');sel=null;left--;beep(1);if(left===0){fb.ok('Všetky páry sedia!');why(box,expl);done();}else fb.ok('Pár sedí.');}
+    else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500);fb.bad('Tieto k sebe nepatria.');beep(0);err();}}},x.t)));
+}
+/* číselná odpoveď */
+function numAsk(box,q,ans,hint,expl,done,unit){
+  box.append(el('p',{class:'q'},rich(q)));
+  const inp=el('input',{class:'num',type:'number',inputmode:'numeric','aria-label':'Odpoveď'});
+  const fb=mkFb(box);let fin=false;
+  const go=()=>{if(fin)return;const v=parseFloat(String(inp.value).replace(',','.'));if(isNaN(v)){fb.bad('Napíš číslo.');return;}if(v===ans){fin=true;inp.disabled=true;fb.ok('Správne, '+ans+(unit||'')+'.');beep(1);why(box,expl);done();}else{fb.bad(v<ans?'Málo.':'Veľa.');beep(0);err();}};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  box.insertBefore(el('div',{class:'row'},inp,unit?el('span',{class:'mono'},unit):'',el('button',{class:'btn',onclick:go},'Overiť')),fb.el);
+  const err=errs(box,hint,()=>{inp.value=ans;go();});
+}
+/* mini veža */
+function miniTower(onPick){const w=el('div',{class:'mtower'},el('div',{class:'cap'}));FR.forEach(f=>{w.append(el('button',{style:'--c:'+f.c,'data-f':f.id,onclick:e=>onPick(f,e.currentTarget)},el('b',null,f.n),el('span',null,f.t)));});w.append(el('div',{class:'mono',style:'text-align:center;font-size:12px;color:var(--mu)'},'🔥 z pece prichádza para (asi 370 °C) · teploty sú orientačné'));return w;}
+
+const T={
+ vznik:{n:'Ako vznikla ropa',run(b,done){sorter(b,'Zoraď, ako vznikla ropa – od začiatku po koniec.',
+   ['Drobný [[planktón]] a riasy žijú v mori','Odumreté zvyšky klesnú na dno a zmiešajú sa s bahnom','Nové vrstvy ich pochovajú hlboko pod zem','Teplo a tlak ich milióny rokov menia na ropu','Ropa presiakne do pórovitej horniny pod nepriepustnú vrstvu'].map(t=>t.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,c)=>c||a)),
+   'Najprv musí niečo žiť, potom zomrieť a dostať sa pod zem. Až potom pôsobí teplo a tlak.',
+   'Väčšina ropy vznikla takto za desiatky až stovky miliónov rokov – rôzne ložiská sú však rôzne staré a vznikali v rôznych podmienkach. Ropa je ľahšia než voda v hornine, preto stúpa nahor – až kým ju nezastaví nepriepustná vrstva. Tam vznikne [[ložisko]].',done,['začiatok','koniec']);}},
+ mytus:{n:'Mýtus o dinosauroch',run(b,done){mc(b,'Často počuť, že ropa je z dinosaurov. Z čoho naozaj vznikla väčšina ropy?',
+   ['Z drobného planktónu a rias v dávnych moriach','Z kostí dinosaurov','Zo sopečnej lávy','Z dávnych lesov a stromov'],0,
+   'Väčšina ropy vznikla zo zvyškov drobných organizmov, najmä morského planktónu a rias, ktoré pochovali usadeniny a menili teplo a tlak. Dinosaury na to neboli potrebné. Z dávnych lesov a močiarov vzniklo hlavne čierne uhlie.',
+   'Ropa sa nachádza v horninách, ktoré boli kedysi dnom mora. Čo žije v mori v obrovskom množstve?',done);}},
+ vek:{n:'Koľko rokov má ropa?',run(b,done){
+   b.append(el('p',{class:'q'},'Odhadni posuvníkom: ako dlho vznikala väčšina ropy, ktorú dnes ťažíme?'));
+   const out=el('div',{class:'big'},'');const r=el('input',{type:'range',min:0,max:100,value:45,'aria-label':'Počet rokov'});
+   const yrs=v=>Math.pow(10,3+v*0.06653);const fmt=y=>y<1e6?Math.round(y/1000)+' tisíc rokov':(y<1e9?(y<1e7?(y/1e6).toFixed(1).replace('.',','):Math.round(y/1e6))+' miliónov rokov':(y/1e9).toFixed(1).replace('.',',')+' miliardy rokov');
+   const upd=()=>{out.textContent=fmt(yrs(+r.value));r.setAttribute('aria-valuetext',out.textContent);};r.oninput=upd;upd();b.append(out,r,el('div',{class:'mono',style:'font-size:12px;color:var(--mu);display:flex;justify-content:space-between'},el('span',null,'1 000 rokov'),el('span',null,'vek Zeme ≈ 4,5 mld.')));
+   const fb=mkFb(b);let fin=false;
+   const go=()=>{if(fin)return;const y=yrs(+r.value);if(y>=5e6&&y<=5e8){fin=true;fb.ok('Áno! Desiatky až stovky miliónov rokov.');beep(1);why(b,'Väčšina ťažených ložísk je stará desiatky až stovky miliónov rokov, presný vek sa líši od ložiska k ložisku. Ropa vzniká oveľa pomalšie, než ju spotrebúvame – preto je to neobnoviteľný zdroj.');done();}else{fb.bad(y<5e6?'Oveľa dlhšie! Príroda sa neponáhľa.':'Toľko nie – to je už blízko veku Zeme.');beep(0);err();}};
+   b.insertBefore(el('div',{class:'row'},el('button',{class:'btn',onclick:go},'Overiť')),fb.el);
+   const err=errs(b,'Dinosaury vyhynuli pred 66 miliónmi rokov. Ropa je približne taká stará, niekedy aj staršia.',()=>{r.value=70;upd();go();});}},
+ teplota:{n:'Nastav pec',run(b,done){
+   b.append(el('p',{class:'q'},'Nastav teplotu pece tak, aby sa vyparila nafta aj všetko ľahšie, ale zvyšok zostal kvapalný. Pozor – pri príliš vysokej teplote (zhruba nad 400 °C) a dlhšom ohreve sa ťažké molekuly začnú tepelne rozkladať.'));
+   const out=el('div',{class:'big'}),r=el('input',{type:'range',min:0,max:500,step:5,value:100,'aria-label':'Teplota pece'});
+   const bars=el('div',{class:'vbars'});const bb=FR.map(f=>{const d=el('div',{class:'vbar',style:'--c:'+f.c},el('span',{class:'dot'},'💧'),f.n.split(' ')[0]);bars.append(d);return d;});
+   const upd=()=>{const t=+r.value;out.textContent=t+' °C';FR.forEach((f,i)=>{const v=t>=f.hi;bb[i].classList.toggle('vap',v);bb[i].querySelector('.dot').textContent=v?'💨':'💧';});out.style.color=t>400?'var(--err)':'var(--ac)';G.setFurnace(t);};
+   r.oninput=upd;upd();b.append(out,r,bars,el('div',{class:'mono',style:'font-size:12px;color:var(--mu)'},'💨 para · 💧 kvapalina'));
+   const fb=mkFb(b);let fin=false;
+   const go=()=>{if(fin)return;const t=+r.value;if(t>=350&&t<=400){fin=true;fb.ok('Ideálne, '+t+' °C.');beep(1);why(b,'Rafinérie ohrievajú ropu približne na 350 až 400 °C – presná teplota závisí od druhu ropy. Nafta, petrolej, benzín aj plyny sa z veľkej časti vyparia a para vletí do veže. Zvyšok – [[mazut]] – zostane kvapalný. Hranice v stĺpčekoch sú zjednodušené.');done();}else{fb.bad(t<350?'Ešte sa nevyparila nafta.':'Príliš horúco – ťažké molekuly by sa začali rozkladať a vznikal by koks.');beep(0);err();}};
+   b.insertBefore(el('div',{class:'row'},el('button',{class:'btn',onclick:go},'Zapáliť pec')),fb.el);
+   const err=errs(b,'Pozri na stĺpčeky: nafta sa vyparí až nad 350 °C.',()=>{r.value=370;upd();go();});}},
+ poradie:{n:'Kto vrie prvý?',run(b,done){
+   const ids=['plyny','benzin','petrolej','nafta','zvysok'];const set=ids.map(id=>pick(ALK.filter(a=>frOf(a[2]).id===id))).slice(0,4+rnd(0,1));
+   sorter(b,'Zoraď molekuly od najnižšieho [[bod varu|bodu varu]] po najvyšší (ktorá sa vyparí prvá?).',set.map(a=>`${a[1]} ${alk(a[0])}`),
+   'Pozri na počet atómov uhlíka – číslo za C. Čím je molekula dlhšia, tým ťažšie sa vyparí.',
+   'Teploty varu: '+set.map(a=>`${a[1]} ${a[2]} °C`).join(', ')+'. Pri alkánoch platí: dlhšie molekuly sa navzájom viac priťahujú, preto potrebujú viac tepla, aby sa vyparili.',done,['vrie prvá','vrie posledná']);}},
+ precoNie:{n:'Prečo nie viac?',run(b,done){mc(b,'Prečo rafinéria neohreje ropu na 600 °C, aby sa vyparila celá?',
+   ['Ťažké uhľovodíky by sa začali tepelne rozkladať a vznikal by koks, ktorý zanáša zariadenie','Ropa by zamrzla','Pri 600 °C sa ropa mení na vodu','Veža by bola príliš chladná'],0,
+   'Pri príliš vysokých teplotách a dlhšom pôsobení tepla sa ťažké uhľovodíky môžu tepelne rozkladať. Vznikajú nežiaduce produkty vrátane koksu, ktoré zanášajú zariadenie. Preto sa ťažký zvyšok destiluje radšej pri zníženom tlaku, vo [[vákuová destilácia|vákuovej veži]].',
+   'Čo sa stane s jedlom na panvici, keď ho prehrejete? Spáli sa a prilepí.',done);}},
+ viskozita:{n:'Ktorá tečie najpomalšie?',run(b,done){sorter(b,'Zoraď produkty od najtekutejšieho (tečie ako voda) po najhustejší.',
+   ['Benzín','Motorová nafta','Mazací olej','Asfalt'],'Čím nižšie vo veži sa produkt zachytí, tým dlhšie má molekuly – a tým je hustejší.',
+   'Dlhé molekuly sa navzájom zachytávajú ako špagety v miske, preto tečú pomaly – majú veľkú [[viskozita|viskozitu]]. Asfalt je pri izbovej teplote takmer tuhý. Vyskúšaj [[viskozita|závod kvapiek]] v laboratóriu!',done,['najtekutejší','najhustejší']);}},
+ zvysokPary:{n:'Čo je z dna veže?',run(b,done){const all=[['Asfalt','povrch cesty'],['Parafín','sviečka a voskovky'],['Vazelína','balzam na pery'],['Mazací olej','motor auta'],['Mazut','palivo pre veľké lode']];
+   pairs(b,'Spoj látku z dna veže s tým, kde ju stretneš.',shuffle(all).slice(0,4),'Všetky tieto látky pochádzajú z ťažkých frakcií s dlhými molekulami. Parafín a vazelína vznikajú až ďalším spracovaním týchto frakcií.',done);}},
+ vakuum:{n:'Vákuová veža',run(b,done){mc(b,'Zvyšok z dna veže sa ešte raz destiluje vo vákuovej veži. Prečo pri zníženom tlaku?',
+   ['Pri nižšom tlaku látky vrú pri nižšej teplote, takže sa molekuly nelámu','Vo vákuu je zima, a tak sa nič nevyparí','Vákuum zvyšuje bod varu','Aby sa ropa nezašpinila vzduchom'],0,
+   'Bod varu závisí od tlaku. Vysoko v horách voda vrie asi pri 90 °C, lebo je tam nižší tlak vzduchu. Vákuová veža to využíva: ťažké oleje sa vyparia bez prehriatia.',
+   'Spomeň si, pri akej teplote vrie voda na vrchole vysokej hory.',done);}},
+ kde:{n:'Kde skondenzuje?',run(b,done,stop){
+   let round=0;const N=3;const fr=stop&&stop.frac;
+   const pool=shuffle(ALK);const pickMol=()=>{let m;if(round===0&&fr){m=pick(ALK.filter(a=>frOf(a[2]).id===fr));}else m=pool.pop();return m;};
+   b.append(el('p',{class:'q'},rich('Para molekuly stúpa vežou. Na ktorom poschodí [[kondenzácia|skondenzuje]]? Hľadaj poschodie, kde je chladnejšie ako jej bod varu – ale poschodie pod ním ešte nie.')));
+   const molBox=el('div');b.append(molBox);const fb=mkFb(b);let mol;let wrong=0;
+   const mt=miniTower((f,btn)=>{if(!mol)return;const ok=frOf(mol[2]).id===f.id;if(ok){btn.classList.add('ok');beep(1);G.burst(f.id);round++;fb.ok(`${mol[1]} skondenzuje na poschodí ${f.n} (${f.t}). Správne!`);mol=null;
+       if(round>=N){molBox.innerHTML='';fb.ok('Všetky tri molekuly sú na správnom poschodí!');why(b,'Pravidlo: para stúpa, kým nepríde na poschodie, kde je chladnejšie než jej bod varu. Tam sa zmení na kvapalinu a odtečie potrubím. Kratšie molekuly vystúpia vyššie.');done();}
+       else setTimeout(next,900);}
+     else{btn.classList.add('bad');setTimeout(()=>btn.classList.remove('bad'),600);beep(0);wrong++;fb.bad(mol[2]<f.lo?'Tu je na ňu príliš teplo – zostane parou a stúpa vyššie.':'Sem nedorazí – skondenzuje už nižšie.');err();}});
+   const next=()=>{fb.clr();mt.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));mol=pickMol();molBox.innerHTML='';molBox.append(el('div',{class:'mol'},el('div',{class:'mono',style:'font-size:12px;color:var(--mu)'},`molekula ${round+1} z ${N}`),el('b',null,alk(mol[0])),el('div',null,`${mol[1]} · bod varu ${mol[2]} °C`)));};
+   b.append(mt);b.append(fb.el);
+   const err=errs(b,'Porovnaj bod varu s teplotami poschodí. Napríklad bod varu 216 °C patrí do rozpätia 180–250 °C.',()=>{if(mol){mt.querySelector(`[data-f="${frOf(mol[2]).id}"]`).click();}});
+   next();}},
+ vodiky:{n:'Počítaj vodíky',run(b,done){const n=pick([14,15,16,17,18,19,20]);
+   numAsk(b,`Molekula v motorovej nafte má ${n} atómov uhlíka a patrí medzi [[alkán|alkány]] – všetky väzby medzi uhlíkmi sú jednoduché. Koľko má atómov vodíka?`,2*n+2,
+   'Pre alkány platí: počet H = 2 · počet C + 2. Skús to na metáne CH₄: 2 · 1 + 2 = 4.',`Vzorec je ${alk(n)}. Každý uhlík má 4 väzby: vnútorné uhlíky viažu 2 vodíky, dva krajné uhlíky po 3 vodíky.`,done);}},
+ slovnaft:{n:'Nafta alebo benzín?',run(b,done){mc(b,'Čoho vyrobila bratislavská rafinéria v roku 2019 viac?',
+   ['Motorovej nafty – asi 54 % výroby, zhruba 2,5-krát viac než benzínov','Automobilových benzínov – asi dvakrát viac než nafty','Rovnako veľa oboch','Najviac leteckého petroleja'],0,
+   'Podľa výročnej správy za rok 2019 tvorila motorová nafta asi 54 % výroby a automobilové benzíny asi 21 %. Pomer sa rok od roka trochu mení. Naftou jazdia kamióny, autobusy, traktory aj veľa osobných áut – v Európe je po nej veľký dopyt.',
+   'Spomeň si, aké vozidlá jazdia po diaľnici a čo tankujú kamióny.',done);}},
+ teplPosch:{n:'Teplota na poschodí',run(b,done){
+   b.append(el('p',{class:'q'},'Dole vo veži je asi 370 °C, hore asi 30 °C. Nastav, aká teplota je asi na poschodí petroleja.'));
+   const out=el('div',{class:'big'}),r=el('input',{type:'range',min:0,max:400,step:5,value:50,'aria-label':'Teplota'});const upd=()=>out.textContent=r.value+' °C';r.oninput=upd;upd();b.append(out,r);
+   const fb=mkFb(b);let fin=false;const go=()=>{if(fin)return;const t=+r.value;if(t>=180&&t<=250){fin=true;fb.ok('Áno, približne 180–250 °C.');beep(1);why(b,'Teplota vo veži plynule klesá zdola nahor. Petrolej je v strede veže – pod ním horúcejšia nafta, nad ním chladnejší benzín.');done();}else{fb.bad(t<180?'Príliš chladno – tu by sa zachytil benzín.':'Príliš teplo – tu by sa zachytila nafta alebo zvyšok.');beep(0);err();}};
+   b.insertBefore(el('div',{class:'row'},el('button',{class:'btn',onclick:go},'Overiť')),fb.el);
+   const err=errs(b,'Petrolej je tretie poschodie zhora z piatich. Teplota je niekde medzi benzínom (do 180 °C) a naftou (od 250 °C).',()=>{r.value=215;upd();go();});}},
+ lietadlo:{n:'Prečo petrolej v lietadle?',run(b,done){mc(b,'Prečo prúdové lietadlá tankujú petrolej, a nie benzín?',
+   ['Petrolej má vyšší bod vzplanutia – tak ľahko sa nevyparí ani nezapáli, preto je bezpečnejší','Petrolej je zadarmo','Benzín vo výške zamrzne','Petrolej je ľahší ako vzduch'],0,
+   'Benzín sa vyparuje už pri izbovej teplote a jeho pary sa ľahko zapália. Petrolej má vyšší [[bod vzplanutia]], a tak je pri tankovaní a skladovaní bezpečnejší. Okrem toho sa dobre hodí pre prúdové motory.',
+   'Porovnaj body varu: benzín 30–180 °C, petrolej 180–250 °C. Čo sa vyparí ľahšie?',done);}},
+ krak:{n:'Krakovanie',run(b,done){
+   let k=0;const box=el('div');b.append(el('p',{class:'q'},rich('Pri [[krakovanie|krakovaní]] sa dlhá molekula rozlomí na dve kratšie. Atómy sa nestratia – koľko ich bolo, toľko ich zostane.')),box);
+   const round=()=>{box.innerHTML='';const n=rnd(12,18),m=n-8;
+     const opts=[`C${sub(m)}H${sub(2*m)}`,`C${sub(m)}H${sub(2*m+2)}`,`C${sub(m+1)}H${sub(2*m)}`,`C${sub(m)}H${sub(2*m-2)}`];
+     mc(box,`${alk(n)} → C₈H₁₈ (oktán do benzínu) + ? Ktorá molekula doplní rovnicu? (kolo ${k+1} z 2)`,opts,0,
+     `Uhlíky: ${n} − 8 = ${m}. Vodíky: ${2*n+2} − 18 = ${2*m}. Vznikne ${opts[0]} – [[alkén]] s dvojitou väzbou. Je to modelová rovnica: v skutočnosti vzniká pri krakovaní zmes mnohých molekúl. Katalytické krakovanie dáva hlavne benzín, etylén a propylén na plasty vznikajú najmä [[parné krakovanie|parným krakovaním]].`,
+     'Spočítaj zvlášť uhlíky a zvlášť vodíky. Od celkového počtu odčítaj oktán C₈H₁₈.',()=>{k++;if(k<2)box.append(el('div',{class:'row'},el('button',{class:'btn tq',onclick:round},'Ďalšia molekula')));else done();});};
+   round();}},
+ benzinMalo:{n:'Prečo krakovať?',run(b,done){mc(b,'Prečo rafinérie lámu dlhé molekuly na kratšie (krakujú)?',
+   ['V rope je prirodzene viac dlhých molekúl, než ľudia potrebujú, a málo benzínu','Aby bola ropa čierna','Lebo krátke molekuly sú ťažšie','Aby sa ropa dala piť'],0,
+   'Z jedného [[barel|barelu]] ropy by bez úprav vzniklo málo benzínu a veľa ťažkých frakcií. Katalytické krakovanie (s [[katalyzátor|katalyzátorom]]) premení časť ťažkých frakcií na benzín a plyny. Tepelné a parné krakovanie využíva hlavne vysokú teplotu – parným krakovaním sa vyrába väčšina etylénu a propylénu.',
+   'Porovnaj, čo ľudia potrebujú (palivo do áut) a čoho je v rope najviac.',done);}},
+ polymer:{n:'Postav plast',run(b,done){
+   b.append(el('p',{class:'q'},rich('Etylén C₂H₄ je [[monomér]] s dvojitou väzbou. Ťukaj na molekuly zľava doprava: dvojitá väzba sa otvorí a molekuly sa spoja do reťazca – [[polymér|polyméru]].')));
+   const N=6,W=60;const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${N*W+20} 120`);svg.setAttribute('class','poly');svg.setAttribute('role','img');svg.setAttribute('aria-label','Reťazec molekúl etylénu');
+   let linked=0;const fb=mkFb(b);
+   const draw=()=>{let s='';for(let i=0;i<N;i++){const x=20+i*W,on=i<linked;
+     const c1=x+8,c2=x+36,y=60;
+     s+=`<g class="m" data-i="${i}" tabindex="0" role="button" aria-label="Molekula etylénu ${i+1}${on?' – spojená':''}">`;
+     s+=`<rect x="${x-4}" y="18" width="${W-8}" height="84" rx="12" fill="${on?'rgba(52,211,153,.10)':(i===linked?'rgba(255,176,32,.12)':'rgba(255,255,255,.03)')}" stroke="${on?'#34d399':(i===linked?'#ffb020':'#26324a')}"/>`;
+     s+=on?`<line x1="${c1}" y1="${y}" x2="${c2}" y2="${y}" stroke="#e8eef8" stroke-width="3"/>`:`<line x1="${c1}" y1="${y-4}" x2="${c2}" y2="${y-4}" stroke="#e8eef8" stroke-width="3"/><line x1="${c1}" y1="${y+4}" x2="${c2}" y2="${y+4}" stroke="#ffb020" stroke-width="3"/>`;
+     [c1,c2].forEach(cx=>{s+=`<line x1="${cx}" y1="${y}" x2="${cx}" y2="${y-26}" stroke="#93a1b8" stroke-width="2"/><line x1="${cx}" y1="${y}" x2="${cx}" y2="${y+26}" stroke="#93a1b8" stroke-width="2"/><circle cx="${cx}" cy="${y-30}" r="6" fill="#e8eef8"/><circle cx="${cx}" cy="${y+30}" r="6" fill="#e8eef8"/><circle cx="${cx}" cy="${y}" r="10" fill="#2b2f3a" stroke="#93a1b8"/><text x="${cx}" y="${y+4}" font-size="11" text-anchor="middle" fill="#e8eef8" font-family="JetBrains Mono">C</text>`;});
+     if(on&&i>0)s+=`<line x1="${c1-24}" y1="${y}" x2="${c1-10}" y2="${y}" stroke="#34d399" stroke-width="3"/>`;
+     s+='</g>';}
+     svg.innerHTML=s;};
+   draw();b.append(svg);b.append(fb.el);
+   svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.m')){e.preventDefault();e.target.closest('.m').dispatchEvent(new MouseEvent('click',{bubbles:true}));const n=svg.querySelector(`[data-i="${linked}"]`);if(n)n.focus();}});
+   svg.addEventListener('click',e=>{const g=e.target.closest('.m');if(!g)return;const i=+g.dataset.i;if(i===linked){linked++;beep(1);draw();if(linked===N){fb.ok('Reťazec je hotový – kúsok polyetylénu!');ask2();}else fb.ok(`Spojené: ${linked} z ${N}`);}else if(i>linked){fb.bad('Pekne po poradí, zľava.');beep(0);}});
+   const ask2=()=>{const box=el('div',{style:'margin-top:12px'});b.append(box);numAsk(box,'Koľko atómov uhlíka má tvoj reťazec?',2*N,'Každý etylén má 2 uhlíky.',`Áno – ${N} monomérov × 2 = ${2*N}. Skutočný polyetylén v igelitke má v jednom reťazci tisíce až státisíce uhlíkov.`,done);};}},
+ plasty:{n:'Monomér → plast',run(b,done){const all=[['etylén','polyetylén (igelitka, fólia)'],['propylén','polypropylén (uzáver fľaše)'],['styrén','polystyrén (penový obal)'],['vinylchlorid','PVC (podlaha, rúrky)']];
+   pairs(b,'Spoj monomér s plastom, ktorý z neho vznikne.',all,'Názov plastu je „poly“ + názov monoméru: veľa etylénov = polyetylén. Všetky tieto monoméry sa dnes vyrábajú najmä z ropy a zemného plynu.',done);}},
+ podiel:{n:'Koľko ropy na plasty?',run(b,done){mc(b,'Koľko zo všetkej ropy, ktorú svet spotrebuje, ide na petrochemické suroviny (plasty, vlákna, chemikálie)?',
+   ['Asi 15–16 %, teda zhruba každý 6. až 7. barel','Takmer všetka – 90 %','Polovica','Menej ako 1 %'],0,
+   'Podľa Medzinárodnej energetickej agentúry tvorili petrochemické suroviny v rokoch 2023–2024 asi 15 až 16 % spotreby ropy. Väčšina sa spáli v motoroch, kotloch a lietadlách. Podiel [[petrochémia|petrochémie]] však rastie.',
+   'Pomysli: koľko áut, kamiónov a lietadiel denne tankuje? To je väčšina.',done);}},
+ dom:{n:'Je to z ropy?',run(b,done){
+   b.append(el('p',{class:'q'},'Roztrieď veci z domu. „Z ropy“ znamená vyrobené zo surovín, ktoré pochádzajú z ropy. Niektoré veci sú z ropy iba trochu – lak, fólia, podrážka. Rátame s bežnými výrobkami; pri niektorých záleží od výrobcu.'));
+   const R=[['🧥','Fleecová mikina','r','Fleece je z polyesteru – plastu z ropy. Často aj z recyklovaných PET fliaš.'],['🪥','Zubná kefka','r','Rúčka je z plastu, štetiny z nylonu – oboje z ropy.'],['🍬','Žuvačka','r','Žuvacia báza väčšiny bežných žuvačiek je zo syntetických polymérov zo surovín z ropy. Existujú aj žuvačky z prírodnej živice chicle.'],['🖍️','Voskovky','r','Vosk vo voskovkách je zvyčajne parafín – získaný ďalším spracovaním ťažkých frakcií ropy.'],['🧱','Kocka stavebnice','r','Plast ABS sa vyrába z látok z ropy.'],['🍼','Plastová fľaša','r','PET – polyetyléntereftalát – sa vyrába z ropných surovín.'],['🦆','Gumená kačička','r','Napriek názvu je väčšinou z plastu PVC alebo iného syntetického materiálu – nie z prírodného kaučuku.'],['🩹','Náplasť','r','Lepidlo aj fólia sú zvyčajne z polymérov z ropy.'],['⚽','Futbalová lopta','r','Povrch je z umelej kože (polyuretán, PVC) a vnútri je syntetická guma.'],['💊','Tabletka aspirínu','r','Liek sa nevyrába priamo z ropy. Účinná látka sa vyrába z fenolu – petrochemickej východiskovej suroviny, ktorá pochádza z ropy.'],['🕯️','Parafínová sviečka','r','Parafín sa získava spracovaním ťažkých frakcií ropy. (Niektoré sviečky sú zo včelieho vosku alebo zo sóje.)']];
+   const N_=[['👕','Bavlnené tričko','n','Bavlna rastie na rastline. (Pozor: potlač môže byť z plastových farieb.)'],['🧶','Vlnený sveter','n','Vlna je z ovce.'],['🥛','Sklený pohár','n','Sklo sa vyrába z piesku, sódy a vápenca.'],['🥄','Oceľová lyžica','n','Oceľ je zliatina železa a uhlíka – z rudy, nie z ropy.'],['☕','Keramický hrnček','n','Keramika je z vypálenej hliny.'],['🍎','Jablko','n','Jablko samo z ropy nie je – hoci traktor, ktorý ho zbieral, jazdil na naftu.'],['🪵','Drevená varecha','n','Drevo je zo stromu.'],['🪨','Kamienok','n','Kameň je hornina.']];
+   const C=[['🥫','Plechovka od limonády','c','Plechovka je z hliníka, ale vnútri má tenký plastový lak, aby nápoj nereagoval s kovom.'],['🧃','Krabica od mlieka','c','Je hlavne z papiera, ale má tenké vrstvy polyetylénu, aby nepremokla.'],['✏️','Drevená ceruzka','c','Drevo a tuha nie sú z ropy, ale farebný lak na povrchu často áno.'],['👖','Rifle','c','Bavlna, ale často s prímesou elastanu – vlákna z ropy.'],['🛞','Pneumatika','c','Časť gumy je syntetická, čierna farba je zo sadzí z ropy, no je v nej aj prírodný kaučuk a oceľ.'],['📱','Mobil','c','Sklo a kovy nie sú z ropy, ale obal a mnohé súčiastky sú z plastu.'],['👟','Kožené topánky','c','Koža je zo zvieraťa, ale podrážka býva zo syntetickej gumy.']];
+   let q=shuffle([...shuffle(R).slice(0,4),...shuffle(N_).slice(0,3),...shuffle(C).slice(0,2)]);const total=q.length;let ok=0,mist=0;
+   const stage=el('div');const fb=mkFb(b);b.insertBefore(stage,fb.el);
+   const cnt=el('div',{class:'mono',style:'font-size:12px;color:var(--mu);margin-bottom:6px'});
+   const show=()=>{stage.innerHTML='';if(!q.length){cnt.remove();fb.ok(`Hotovo! ${ok} z ${total} na prvý pokus.`);beep(1);why(b,'Ropa je v našich domovoch skoro všade – v plastoch, vláknach, farbách, lepidlách aj liekoch. Neznamená to, že sú tieto veci zlé. Je dobré vedieť, z čoho sú, a plasty recyklovať.');done();return;}
+     const it=q[0];cnt.textContent=`vec ${total-q.length+1} z ${total}`;stage.append(cnt,el('div',{class:'item'},el('span',{class:'em'},it[0]),el('b',null,it[1])));
+     const bins=el('div',{class:'bins'});[['r','Z ropy','zo surovín z ropy'],['c','Trochu','lak, fólia, prímes'],['n','Nie z ropy','prírodné, kov, sklo']].forEach(([k,t,s])=>{bins.append(el('button',{class:'bin',onclick:()=>{
+       if(k===it[2]){if(!it.miss)ok++;q.shift();fb.ok(it[3]);beep(1);setTimeout(show,RM?200:1300);bins.querySelectorAll('button').forEach(x=>x.disabled=true);}
+       else{it.miss=1;mist++;fb.bad('Hmm, nie celkom. '+(it[2]==='c'?'Je v tom aj niečo iné ako ropa.':it[2]==='r'?'Pozri sa, z čoho to je – možno ťa to prekvapí.':'Z čoho sa táto vec vyrába?'));beep(0);err();}}},t,el('small',null,s)));});
+     stage.append(bins);};
+   b.insertBefore(cnt,stage);show();
+   const err=errs(b,'Pýtaj sa: rástlo to? bolo to zviera? je to kov, sklo či hlina? Ak nie, je to často plast – teda z ropy.',()=>{const it=q[0];if(it){const k=it[2];stage.querySelectorAll('.bin')[k==='r'?0:k==='c'?1:2].click();}});}},
+ pravda:{n:'Pravda či mýtus?',run(b,done){
+   const all=[['Ropa vznikla hlavne z dinosaurov.',0,'Väčšina ropy je z planktónu a rias.'],['Žuvačka môže obsahovať látky vyrobené z ropy.',1,'Žuvacia báza je dnes zvyčajne zo syntetických polymérov.'],['Destilačná veža delí ropu podľa farby.',0,'Delí ju podľa teploty varu.'],['Hore vo veži je chladnejšie ako dole.',1,'Dole asi 370 °C, hore asi 30 °C.'],['Na plasty ide väčšina ropy.',0,'Na petrochemické suroviny ide asi 15–16 % ropy. Väčšina sa spáli ako palivo.'],['Asfalt na cestách je z ropy.',1,'Je to najťažší zvyšok po destilácii.'],['Benzín je jedna čistá látka.',0,'Benzín je zmes desiatok až stoviek uhľovodíkov.'],['Východiskové suroviny na niektoré lieky pochádzajú z ropy.',1,'Napríklad aspirín a paracetamol sa vyrábajú z fenolu – petrochemickej suroviny. Priamo z ropy sa lieky nerobia.'],['Nová ropa sa pod zemou vytvorí za pár rokov.',0,'Trvá to milióny rokov – ropa je neobnoviteľná.'],['Polyetylén je reťazec z mnohých molekúl etylénu.',1,'Poly = veľa.']];
+   const set=shuffle(all).slice(0,5);let i=0,good=0;const box=el('div');b.append(el('p',{class:'q'},'Rozhodni o piatich tvrdeniach: pravda, či mýtus?'),box);const fb=mkFb(b);
+   const show=()=>{box.innerHTML='';if(i>=set.length){fb.ok(`Hotovo, ${good} z 5 na prvý pokus.`);beep(1);done();return;}const s=set[i];let first=true;
+     box.append(el('div',{class:'item'},el('span',{class:'em'},'❓'),el('b',null,s[0])));
+     const r=el('div',{class:'bins',style:'grid-template-columns:1fr 1fr'});[[1,'✔ Pravda'],[0,'✘ Mýtus']].forEach(([v,t])=>r.append(el('button',{class:'bin',onclick:()=>{if(v===s[1]){if(first)good++;fb.ok(s[2]);beep(1);i++;r.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(show,RM?200:1400);}else{first=false;fb.bad('Skús to znova premyslieť.');beep(0);}}},t)));box.append(r);};
+   show();}}
+};
+
+/* ================== záverečný test ================== */
+const EXAM=[
+ {a:'Destilácia',q:'Na čom je založená frakčná destilácia ropy?',o:['Na rozdielnych teplotách varu zložiek','Na rozdielnej farbe zložiek','Na tom, že ťažké látky klesnú ku dnu ako piesok vo vode','Na rozpúšťaní ropy vo vode'],w:'Veža oddeľuje zmesi látok s podobnými teplotami varu. Hustota ani farba tu nerozhodujú.'},
+ {a:'Destilácia',q:'Čo by sa stalo, keby bola veža hore najteplejšia a dole najchladnejšia?',o:['Para by skondenzovala hneď dole a frakcie by sa neoddelili','Ropa by sa oddelila ešte lepšie','Nič by sa nezmenilo','Vznikla by voda'],w:'Oddelenie funguje vďaka tomu, že teplota smerom nahor klesá. Bez tohto spádu by para skondenzovala hneď na prvom chladnom mieste.'},
+ {a:'Destilácia',q:'Látka X vrie pri 200 °C, látka Y pri 320 °C. Ktorá vystúpi vo veži vyššie?',o:['X – má nižšiu teplotu varu','Y – má vyššiu teplotu varu','Obe rovnako vysoko','Žiadna, obe zostanú na dne'],w:'Látka s nižšou teplotou varu zostáva parou dlhšie a skondenzuje až vyššie, kde je chladnejšie.'},
+ {a:'Destilácia',q:'Prečo na poschodí veže nezískame úplne čistú látku?',o:['Látky s podobnou teplotou varu skondenzujú spolu – frakcia je zmes','Veža je špinavá','Na každom poschodí je iba jedna molekula','Ropa obsahuje iba jednu látku'],w:'Každá frakcia obsahuje veľa podobne veľkých molekúl. Hranice frakcií sa navyše prekrývajú.'},
+ {a:'Uhľovodíky',q:'Ktorý vzorec patrí alkánu?',o:['C₇H₁₆','C₇H₁₄','C₇H₁₂','C₆H₆'],w:'Alkány majú vzorec CₙH₂ₙ₊₂: 2 · 7 + 2 = 16.'},
+ {a:'Uhľovodíky',q:'Alkán má 34 atómov vodíka. Koľko má atómov uhlíka?',o:['16','17','34','15'],w:'2n + 2 = 34, teda n = 16. Je to hexadekán C₁₆H₃₄ – zložka motorovej nafty.'},
+ {a:'Uhľovodíky',q:'Ktorý alkán má najvyššiu teplotu varu?',o:['C₁₈H₃₈','C₁₂H₂₆','C₈H₁₈','C₄H₁₀'],w:'Pri alkánoch platí: dlhší reťazec znamená vyššiu teplotu varu.'},
+ {a:'Uhľovodíky',q:'Prečo je asfalt pri izbovej teplote takmer tuhý a benzín tekutý?',o:['Asfalt má oveľa dlhšie molekuly, ktoré sa navzájom viac priťahujú a zapletú','Asfalt obsahuje viac vody','Benzín je teplejší','Asfalt nie je z ropy'],w:'Dlhé molekuly majú väčšiu viskozitu aj vyššiu teplotu varu.'},
+ {a:'Krakovanie a plasty',q:'C₁₂H₂₆ → C₈H₁₈ + ?',o:['C₄H₈','C₄H₁₀','C₄H₆','C₂₀H₄₄'],w:'Uhlíky 12 − 8 = 4, vodíky 26 − 18 = 8. Vznikne alkén C₄H₈.'},
+ {a:'Krakovanie a plasty',q:'Prečo sa z etylénu dá vyrobiť polymér?',o:['Má dvojitú väzbu, ktorá sa môže otvoriť a spojiť molekuly do reťazca','Je to najťažšia molekula z ropy','Je tekutý','Obsahuje kyslík'],w:'Pri polymerizácii sa dvojitá väzba otvorí a monoméry sa pospájajú do dlhého reťazca.'},
+ {a:'Krakovanie a plasty',q:'Z akého monoméru vzniká polypropylén?',o:['Z propylénu','Z propánu','Z etylénu','Zo styrénu'],w:'Poly + názov monoméru: veľa propylénov = polypropylén.'},
+ {a:'Krakovanie a plasty',q:'Prečo rafinérie krakujú ťažké frakcie?',o:['Lebo ľudia potrebujú viac benzínu a ľahších produktov, než ich je v rope','Aby bola ropa ťažšia','Aby vznikol asfalt','Aby sa ropa dala skladovať'],w:'Krakovanie mení časť ťažkých frakcií na žiadanejšie ľahšie produkty.'},
+ {a:'Ropa okolo nás',q:'Ktorá vec obsahuje suroviny z ropy iba ako malú časť (fóliu)?',o:['Krabica od mlieka','PET fľaša','Igelitová taška','Fleecová mikina'],w:'Krabica je hlavne z papiera, ale má tenké vrstvy polyetylénu, aby nepremokla.'},
+ {a:'Ropa okolo nás',q:'Prečo lietadlá tankujú petrolej, a nie benzín?',o:['Petrolej má vyšší bod vzplanutia, je bezpečnejší pri manipulácii','Petrolej je hustejší ako asfalt','Benzín je drahší','Petrolej nehorí'],w:'Benzín sa vyparuje už pri izbovej teplote a jeho pary sa ľahko zapália.'},
+ {a:'Ropa okolo nás',q:'Čo vzniká pri úplnom horení uhľovodíkov z paliva?',o:['Oxid uhličitý a voda','Kyslík a vodík','Len popol','Nová ropa'],w:'Uhlík sa zlúči s kyslíkom na CO₂, vodík na vodu. CO₂ z palív prispieva k otepľovaniu.'},
+ {a:'Ropa okolo nás',q:'Prečo je ropa neobnoviteľný zdroj?',o:['Vzniká milióny rokov, ale spotrebúvame ju oveľa rýchlejšie','Lebo je čierna','Lebo sa nedá recyklovať nič, čo je z nej','Lebo je pod zemou'],w:'Za ľudský život nevznikne prakticky žiadna nová ropa. Recyklácia plastov šetrí ropu aj energiu.'}
+];
+const AREAS=['Destilácia','Uhľovodíky','Krakovanie a plasty','Ropa okolo nás'];
+function renderExam(){const P=$('#panel');P.innerHTML='';P.scrollTop=0;
+  const set=shuffle(AREAS.flatMap(a=>shuffle(EXAM.filter(x=>x.a===a)).slice(0,a==='Ropa okolo nás'||a==='Destilácia'?3:2)));
+  let i=0;const res={};AREAS.forEach(a=>res[a]=[0,0]);let ok=0;
+  P.append(el('div',{class:'stoph'},el('div',null,el('div',{class:'eyebrow'},'Záverečný test · 10 otázok · jeden pokus'),el('h2',null,'Majster rafinérie?'))));
+  P.append(el('p',{style:'color:var(--mu);font-size:14px'},'Otázky sú nové – spájajú všetky zastávky. Na každú máš jeden pokus, bez nápovedy.'));
+  const box=el('div',{class:'card task'});P.append(box);
+  const show=()=>{box.innerHTML='';if(i>=set.length){end();return;}const x=set[i];
+    box.append(el('div',{class:'eyebrow'},`Otázka ${i+1} z ${set.length} · ${x.a}`),el('p',{class:'exq'},x.q));
+    const o=el('div',{class:'opts'});box.append(o);let done=false;const fb=mkFb(box);
+    shuffle(x.o.map((t,k)=>({t,k}))).forEach(y=>{const b=el('button',{class:'opt'},y.t);b.onclick=()=>{if(done)return;done=true;res[x.a][1]++;
+      if(y.k===0){ok++;res[x.a][0]++;b.classList.add('ok');b.setAttribute('aria-label',y.t+' – správne');fb.ok('Správne!');beep(1);}
+      else{b.classList.add('bad');b.setAttribute('aria-label',y.t+' – nesprávne');[...o.children].find(z=>z.textContent===x.o[0]).classList.add('ok');fb.bad('Nie. Správna odpoveď je označená zelenou.');beep(0);}
+      box.append(el('div',{class:'why'},x.w),el('div',{class:'row'},el('button',{class:'btn',onclick:()=>{i++;show();}},i+1<set.length?'Ďalšia otázka':'Výsledky',icEl('arrow'))));};o.append(b);});};
+  const end=()=>{S.exam={ok,n:set.length,area:res};save();box.append(el('h3',null,`Výsledok: ${ok} z ${set.length}`),el('p',{style:'color:var(--mu)'},ok>=8?'Výborne – ropnú vežu ovládaš!':ok>=5?'Dobre! Zastávky, kde sa ti darilo menej, si môžeš prejsť znova.':'Skús si niektoré zastávky prejsť ešte raz a potom test zopakuj.'));
+    const g=el('div',{class:'area'});AREAS.forEach(a=>g.append(el('span',null,a),el('span',null,`${res[a][0]} / ${res[a][1]}`)));box.append(g);
+    box.append(el('div',{class:'row'},el('button',{class:'btn',onclick:showBadge},'Získať odznak',icEl('arrow')),el('button',{class:'btn sec sm',onclick:renderExam},icEl('redo'),'Nový test')));beep(1);};
+  show();}
+
+/* ================== hrdina Oli (SVG) ================== */
+function oliSVG(mood){return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="og" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4a4f5e"/><stop offset=".45" stop-color="#15171d"/><stop offset="1" stop-color="#050608"/></radialGradient><linearGradient id="orb" x1="0" x2="1"><stop offset="0" stop-color="#8ecbff"/><stop offset=".33" stop-color="#c084fc"/><stop offset=".66" stop-color="#ffe066"/><stop offset="1" stop-color="#38e1d6"/></linearGradient></defs>
+<path d="M50 6C50 6 18 44 18 64a32 32 0 0 0 64 0C82 44 50 6 50 6z" fill="url(#og)" stroke="#ffb020" stroke-width="1.5"/>
+<path d="M30 70a22 22 0 0 0 40 0" fill="none" stroke="url(#orb)" stroke-width="3" opacity=".55"/>
+<ellipse cx="36" cy="44" rx="6" ry="10" fill="#fff" opacity=".18" transform="rotate(25 36 44)"/>
+<circle cx="40" cy="60" r="7" fill="#fff"/><circle cx="62" cy="60" r="7" fill="#fff"/><circle cx="41.5" cy="61" r="3.4" fill="#0a0e16"/><circle cx="63.5" cy="61" r="3.4" fill="#0a0e16"/><circle cx="42.5" cy="59.8" r="1.1" fill="#fff"/><circle cx="64.5" cy="59.8" r="1.1" fill="#fff"/>
+${mood==='wow'?'<ellipse cx="51" cy="76" rx="4" ry="5" fill="#ff7a8a"/>':'<path d="M42 73q9 8 18 0" stroke="#ff7a8a" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+<circle cx="31" cy="71" r="3.5" fill="#ff7a8a" opacity=".35"/><circle cx="71" cy="71" r="3.5" fill="#ff7a8a" opacity=".35"/></svg>`;}
+
+/* hero scéna – SVG veža */
+function heroSVG(){
+ const fr=FR,top=92,h=62,X=272,W=92;let sec='',lbl='',pipes='',tanks='',bub='',stars='';
+ const R=(a,b)=>a+Math.random()*(b-a);
+ for(let i=0;i<55;i++)stars+=`<circle cx="${R(0,600)|0}" cy="${R(0,230)|0}" r="${R(.4,1.5).toFixed(1)}" fill="#fff" opacity="${R(.25,.85).toFixed(2)}"/>`;
+ fr.forEach((f,i)=>{const y=top+i*h,cy=y+h/2,tx=522-i*35;
+  sec+=`<rect x="${X}" y="${y}" width="${W}" height="${h}" fill="${f.c}"/>`;
+  sec+=`<rect x="${X}" y="${y+h-5}" width="${W}" height="5" fill="#0a0e16" opacity=".55"/>`;
+  for(let k=0;k<4;k++)sec+=`<rect x="${X+12+k*20}" y="${y+h-11}" width="10" height="6" rx="2" fill="#0a0e16" opacity=".35"/>`;
+  sec+=`<rect x="${X-7}" y="${y+h-3}" width="${W+14}" height="4" rx="2" fill="#8d9bb3"/>`;
+  const nm=f.id==='zvysok'?'Zvyšok':(f.id==='nafta'?'Nafta':f.n);
+  lbl+=`<g><rect x="${X-128}" y="${cy-19}" width="112" height="38" rx="11" fill="#0b111d" stroke="${f.c}" stroke-width="1.6"/><text x="${X-116}" y="${cy-2}" font-family="Manrope,sans-serif" font-weight="800" font-size="14" fill="${f.c}">${nm}</text><text x="${X-116}" y="${cy+13}" font-family="JetBrains Mono,monospace" font-size="10.5" fill="#cfd8e6">${f.t}</text><path d="M${X-16} ${cy}h12" stroke="${f.c}" stroke-width="1.6"/></g>`;
+  const py=y+h*.45;
+  pipes+=`<path d="M${X+W} ${py}H${tx}V${430}" stroke="#1b2536" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M${X+W} ${py}H${tx}V${430}" stroke="${f.c}" stroke-width="5" fill="none" stroke-linejoin="round"/><path class="flow" d="M${X+W} ${py}H${tx}V${430}" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14" fill="none"><animate attributeName="stroke-dashoffset" from="34" to="0" dur="${(1.2+i*.15).toFixed(2)}s" repeatCount="indefinite"/></path>`;
+  tanks+=`<g><rect x="${tx-15}" y="428" width="30" height="38" rx="6" fill="url(#hTank)" stroke="#5b6b85"/><rect x="${tx-15}" y="440" width="30" height="6" fill="${f.c}"/><ellipse cx="${tx}" cy="428" rx="15" ry="3.5" fill="#36445c"/></g>`;
+  const tgt=y+h*.6;for(let k=0;k<3;k++){const bx=R(X+10,X+W-10),d=R(1.8,3.6).toFixed(2),dl=R(0,3).toFixed(2);bub+=`<circle cx="${bx.toFixed(0)}" cy="408" r="${R(1.6,3.2).toFixed(1)}" fill="#fff"><animate attributeName="cy" values="408;${tgt.toFixed(0)}" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.8;1" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/></circle>`;}
+ });
+ const bot=top+5*h;
+ return `<svg viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rafinéria v noci: destilačná veža s piatimi farebnými poschodiami, pec, nádrže a kvapka Oli">
+ <defs>
+  <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1630"/><stop offset=".7" stop-color="#0a0f1f"/><stop offset="1" stop-color="#151b2c"/></linearGradient>
+  <linearGradient id="hGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2335"/><stop offset="1" stop-color="#0a0e16"/></linearGradient>
+  <linearGradient id="hGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".22" stop-color="#fff" stop-opacity=".08"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
+  <linearGradient id="hMetal" x1="0" x2="1"><stop offset="0" stop-color="#4a5870"/><stop offset=".35" stop-color="#a9b6ca"/><stop offset="1" stop-color="#2b3546"/></linearGradient>
+  <linearGradient id="hTank" x1="0" x2="1"><stop offset="0" stop-color="#2a3447"/><stop offset=".4" stop-color="#4a5a74"/><stop offset="1" stop-color="#1a2232"/></linearGradient>
+  <radialGradient id="hFire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb020" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hMoon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="hOli" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5a6070"/><stop offset=".45" stop-color="#16181e"/><stop offset="1" stop-color="#040506"/></radialGradient>
+ </defs>
+ <rect width="600" height="520" fill="url(#hSky)"/>${stars}
+ <circle cx="488" cy="78" r="60" fill="url(#hMoon)"/><circle cx="488" cy="78" r="17" fill="#fff3cf"/><circle cx="496" cy="72" r="15" fill="#0c1630"/>
+ <g fill="#121a2d"><rect x="0" y="360" width="38" height="100"/><rect x="44" y="330" width="16" height="130"/><rect x="66" y="388" width="60" height="72" rx="4"/><rect x="430" y="300" width="14" height="160"/><rect x="452" y="340" width="26" height="120"/><path d="M0 460V400h20v-30h8v30h10v60z"/></g>
+ <g opacity=".9"><rect x="447" y="170" width="6" height="290" fill="#2b3546"/><path d="M450 170c-9-12-4-24 0-34c4 10 9 22 0 34z" fill="#ffb020"><animate attributeName="d" values="M450 170c-9-12-4-24 0-34c4 10 9 22 0 34z;M450 170c-10-14-2-28 1-38c3 12 8 24-1 38z;M450 170c-9-12-4-24 0-34c4 10 9 22 0 34z" dur="0.9s" repeatCount="indefinite"/></path><circle cx="450" cy="156" r="22" fill="url(#hFire)"/></g>
+ <rect x="0" y="460" width="600" height="60" fill="url(#hGround)"/><path d="M0 460H600" stroke="#2c3a55"/>
+ <g stroke="#1f2a40" stroke-width="1">${[...Array(9)].map((_,i)=>`<path d="M${300+(i-4)*40} 460L${300+(i-4)*130} 520"/>`).join('')}<path d="M0 480H600M0 500H600"/></g>
+ ${pipes}${tanks}
+ <g><circle cx="120" cy="420" r="80" fill="url(#hFire)"/><rect x="84" y="398" width="76" height="62" rx="8" fill="url(#hTank)" stroke="#5b6b85"/><rect x="100" y="420" width="44" height="26" rx="5" fill="#ff8a00"><animate attributeName="fill" values="#ff8a00;#ffb020;#ff7a1f;#ffb020;#ff8a00" dur="1.3s" repeatCount="indefinite"/></rect><path d="M108 446q6-16 12-2q5-14 10 0q4-12 8 0z" fill="#ffe066"/><rect x="96" y="300" width="14" height="98" fill="url(#hMetal)"/>
+  <g fill="#93a1b8" opacity=".35"><circle cx="103" cy="288" r="8"><animate attributeName="cy" values="292;230" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0" dur="4s" repeatCount="indefinite"/><animate attributeName="r" values="6;16" dur="4s" repeatCount="indefinite"/></circle><circle cx="108" cy="288" r="8"><animate attributeName="cy" values="292;230" dur="4s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".45;0" dur="4s" begin="2s" repeatCount="indefinite"/><animate attributeName="r" values="6;16" dur="4s" begin="2s" repeatCount="indefinite"/></circle></g>
+  <path d="M160 418H${X}" stroke="#1b2536" stroke-width="10"/><path d="M160 418H${X}" stroke="#ff7a3d" stroke-width="6"/><path d="M160 418H${X}" stroke="#ffe066" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 12"><animate attributeName="stroke-dashoffset" from="32" to="0" dur=".9s" repeatCount="indefinite"/></path></g>
+ <g><rect x="${X-6}" y="${bot}" width="${W+12}" height="${460-bot}" fill="url(#hMetal)"/>
+  <path d="M${X} ${top}a${W/2} ${W/2*.62} 0 0 1 ${W} 0z" fill="url(#hMetal)"/><rect x="${X+W/2-3}" y="${top-W/2*.62-14}" width="6" height="16" fill="#8d9bb3"/>
+  ${sec}${bub}<rect x="${X}" y="${top}" width="${W}" height="${5*h}" fill="url(#hGlass)"/><rect x="${X}" y="${top}" width="${W}" height="${5*h}" fill="none" stroke="#b9c5d8" stroke-width="2.5"/>
+ </g>
+ ${lbl}
+ <g><ellipse cx="226" cy="503" rx="26" ry="5" fill="#000" opacity=".45"/><g><path d="M226 430C226 430 200 462 200 478a26 26 0 0 0 52 0C252 462 226 430 226 430z" fill="url(#hOli)" stroke="#ffb020" stroke-width="2"/><ellipse cx="214" cy="458" rx="4" ry="8" fill="#fff" opacity=".22" transform="rotate(25 214 458)"/><circle cx="218" cy="476" r="5.5" fill="#fff"/><circle cx="235" cy="476" r="5.5" fill="#fff"/><circle cx="220" cy="476" r="2.8" fill="#0a0e16"/><circle cx="237" cy="476" r="2.8" fill="#0a0e16"/><path d="M219 487q7 6 14 0" stroke="#ff7a8a" stroke-width="2.5" fill="none" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.4s" repeatCount="indefinite"/></g></g>
+ </svg>`;}
+
+
+/* ================== 3D ================== */
+const G=(function(){
+ let ok=false,R,scene,cam,clock,frameReq=0,running=false,host;
+ const sections=[];const labels=[];let parts,pData=[],pGeo,furnaceLight,flames=[],beam,houseSpr=[],flare,pool;
+ let want={pos:new Float32Array(3),look:new Float32Array(3)};let curPos,curLook;let yaw=0,pitch=0,zoom=1,active=-1;let furnaceT=370;
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ function std(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.3},o||{}));}
+ function tube(a,b,r,mat){const d=new THREE.Vector3().subVectors(b,a);const len=d.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());return m;}
+ function label(t,s,c,w){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const x=cv.getContext('2d');x.fillStyle='rgba(10,14,22,.82)';const r=26;x.beginPath();x.moveTo(r,4);x.arcTo(508,4,508,124,r);x.arcTo(508,124,4,124,r);x.arcTo(4,124,4,4,r);x.arcTo(4,4,508,4,r);x.fill();x.strokeStyle=c;x.lineWidth=4;x.stroke();
+   x.fillStyle=c;let fs=46;do{x.font=`800 ${fs}px "Manrope",sans-serif`;fs-=2;}while(x.measureText(t).width>460&&fs>20);x.fillText(t,28,s?60:78);if(s){x.fillStyle='#c9d4e6';let f2=30;do{x.font=`500 ${f2}px "JetBrains Mono",monospace`;f2-=2;}while(x.measureText(s).width>460&&f2>16);x.fillText(s,28,102);}
+   const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.scale.set(w||2.8,(w||2.8)/4,1);sp.renderOrder=10;return sp;}
+ function emojiSpr(e){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,70);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));sp.scale.set(.9,.9,1);return sp;}
+ function dotTex(){const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv);}
+ function build(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x070b14);scene.fog=new THREE.Fog(0x070b14,26,62);
+  cam=new THREE.PerspectiveCamera(45,1,.1,200);
+  scene.add(new THREE.HemisphereLight(0xa9c0ff,0x2a1a10,.75));const dl=new THREE.DirectionalLight(0xc8d8ff,.7);dl.position.set(-6,14,10);scene.add(dl);
+  furnaceLight=new THREE.PointLight(0xff7a20,2.2,12,2);furnaceLight.position.set(-4.2,1.4,1.4);scene.add(furnaceLight);
+  const tl=new THREE.PointLight(0xffd29a,.8,16,2);tl.position.set(3,8,5);scene.add(tl);
+  // zem
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(90,90),std(0x121824,{roughness:1,metalness:0}));gr.rotation.x=-Math.PI/2;scene.add(gr);
+  const grid=new THREE.GridHelper(90,90,0x22304a,0x172033);grid.position.y=.01;scene.add(grid);
+  // hviezdy
+  const sg=new THREE.BufferGeometry();const sp=[];for(let i=0;i<500;i++){const a=Math.random()*Math.PI*2,r=50+Math.random()*30;sp.push(Math.cos(a)*r,8+Math.random()*40,Math.sin(a)*r);}sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.25,transparent:true,opacity:.7,fog:false})));
+  // podzemie – vrstvy hornín
+  const ug=new THREE.Group();ug.position.set(-7.5,0,0);scene.add(ug);
+  const layers=[[.6,0x5b4030,'pôda'],[1.3,0xb89462,'piesok a štrk'],[1.1,0x4b5563,'nepriepustná vrstva (íl)'],[1.8,0x8a6a45,'pórovitá hornina s ropou'],[1.4,0x3a3532,'pevná hornina']];
+  let y=-.02;layers.forEach(([h,c,n],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(7,h,5),std(c,{roughness:.95,metalness:0}));m.position.y=y-h/2;ug.add(m);if(i>=2){const l=label(n,null,i===3?'#ffb020':'#c9d4e6',2.9);l.position.set(-1.9,y-h/2,3.6);l.material.depthTest=true;ug.add(l);}y-=h;});
+  const oil=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),std(0x050505,{roughness:.15,metalness:.6}));oil.scale.set(1.9,.7,1.5);oil.position.set(1.7,-3.9,1.2);ug.add(oil);
+  const oilL=label('ropa – Oli tu čaká',null,'#ffe066',2.8);oilL.position.set(1.9,-5.0,3.6);oilL.material.depthTest=true;ug.add(oilL);
+  const pipeM=std(0x8c97a8,{metalness:.7,roughness:.35});
+  ug.add(tube(V(1.7,-3.6,1.2),V(1.7,.4,1.2),.09,pipeM));
+  // ťažobná pumpa
+  const pj=new THREE.Group();pj.position.set(-7.5+2.7,0,1.2);scene.add(pj);
+  {const pb=new THREE.Mesh(new THREE.BoxGeometry(2.4,.2,.8),std(0x334155));pb.position.set(0,.1,0);pj.add(pb);}
+  const post=new THREE.Mesh(new THREE.BoxGeometry(.18,1.5,.5),std(0x475569));post.position.set(0,.95,0);pj.add(post);
+  beam=new THREE.Group();beam.position.set(0,1.7,0);pj.add(beam);
+  const bm=new THREE.Mesh(new THREE.BoxGeometry(2.6,.16,.22),std(0xffb020,{metalness:.4}));beam.add(bm);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.25,.7,.3),std(0xffb020,{metalness:.4}));head.position.set(-1.35,-.2,0);beam.add(head);
+  const cw=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.2,20),std(0x1f2937));cw.rotation.x=Math.PI/2;cw.position.set(1.2,-.35,0);beam.add(cw);
+  // potrubie k peci
+  scene.add(tube(V(-5.8,.25,1.2),V(-5.0,.25,1.2),.1,pipeM));
+  // pec
+  const fu=new THREE.Group();fu.position.set(-4.2,0,0);scene.add(fu);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.3,1.8),std(0x2a3342,{metalness:.5}));box.position.y=1.15;fu.add(box);
+  const mouth=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.7),new THREE.MeshBasicMaterial({color:0xff7a20}));mouth.position.set(0,.6,.91);fu.add(mouth);flames.push(mouth);
+  for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.14,.5,10),new THREE.MeshBasicMaterial({color:i===1?0xffe066:0xff8a00,transparent:true,opacity:.9,blending:THREE.AdditiveBlending}));f.position.set(-.3+i*.3,.55,.95);fu.add(f);flames.push(f);}
+  const chim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,3.4,16),std(0x475569));chim.position.set(-.4,3.9,-.4);fu.add(chim);
+  const fl=label('PEC',null,'#ff8a00',1.4);fl.position.set(0,2.75,.95);fu.add(fl);
+  scene.add(tube(V(-3.3,1.2,0),V(-1.3,1.2,0),.13,std(0xff7a3d,{emissive:0x401000,metalness:.6})));
+  // veža
+  const base=.7,h=2.2;
+  const shell=new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.42,11.2,48,1,true),new THREE.MeshStandardMaterial({color:0xaabbd0,metalness:.4,roughness:.3,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));shell.position.y=base+5.5;scene.add(shell);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1.42,32,12,0,Math.PI*2,0,Math.PI/2),std(0x64748b,{metalness:.6}));dome.position.y=base+11;scene.add(dome);
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,base,32),std(0x334155));skirt.position.y=base/2;scene.add(skirt);
+  const trayM=std(0x9fb0c6,{metalness:.7,roughness:.35});const capM=std(0x64748b,{metalness:.7});
+  FR.slice().reverse().forEach((f,k)=>{ // k=0 zvyšok (dole)
+   const y0=base+k*h;const c=new THREE.Color(f.c);
+   const sec=new THREE.Mesh(new THREE.CylinderGeometry(1.34,1.34,h-.08,40),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.18,transparent:true,opacity:.28,depthWrite:false,roughness:.4}));sec.position.y=y0+h/2;sec.userData.frac=f.id;scene.add(sec);sections.push(sec);
+   for(const ty of [y0+.05,y0+h*.5]){const t=new THREE.Mesh(new THREE.CylinderGeometry(1.36,1.36,.05,40),trayM);t.position.y=ty;scene.add(t);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const cp=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.12,10),capM);cp.position.set(Math.cos(a)*.75,ty+.08,Math.sin(a)*.75);scene.add(cp);}}
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.62,.035,6,48),trayM);ring.rotation.x=Math.PI/2;ring.position.y=y0+h;scene.add(ring);
+   const l=label(f.n,(f.lo>0&&f.hi<9999?'≈ ':'')+f.t+' · '+f.C,f.c,2.9);l.position.set(-3.0,y0+h/2,.4);scene.add(l);labels.push(l);
+   // potrubie k nádrži
+   const ang=(-100+k*20)*Math.PI/180;const tx=Math.cos(ang)*4.6,tz=Math.sin(ang)*4.6;const pm=std(c.clone().multiplyScalar(.75),{metalness:.6,roughness:.35,emissive:c,emissiveIntensity:.08});
+   const a=V(Math.cos(ang)*1.42,y0+h*.3,Math.sin(ang)*1.42),b=V(tx,y0+h*.3,tz);scene.add(tube(a,b,.08,pm));scene.add(tube(b,V(tx,1.45,tz),.08,pm));
+   const tk=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1.3,24),std(0x1f2937,{metalness:.5}));tk.position.set(tx,.65,tz);scene.add(tk);
+   const band=new THREE.Mesh(new THREE.CylinderGeometry(.61,.61,.18,24),new THREE.MeshBasicMaterial({color:c}));band.position.set(tx,.9,tz);scene.add(band);
+  });
+  // rebrík
+  const lad=std(0x64748b,{metalness:.7});[-.18,.18].forEach(dx=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.04,11,.04),lad);r.position.set(dx,base+5.5,-1.5);scene.add(r);});
+  // kvapalina dole
+  pool=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.3,32),std(0x2a1206,{roughness:.2,metalness:.5,emissive:0x3a1405,emissiveIntensity:.6}));pool.position.y=base+.2;scene.add(pool);
+  // fakľa
+  const fs=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,9,10),std(0x475569));fs.position.set(-2.4,4.5,-4.5);scene.add(fs);
+  flare=new THREE.Mesh(new THREE.ConeGeometry(.25,.9,10),new THREE.MeshBasicMaterial({color:0xffb020,transparent:true,opacity:.9,blending:THREE.AdditiveBlending}));flare.position.set(-2.4,9.4,-4.5);scene.add(flare);
+  // častice pary
+  const N=RM?90:240;pGeo=new THREE.BufferGeometry();const pos=new Float32Array(N*3),col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){pData.push(spawn({}));}
+  pGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  parts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.2,map:dotTex(),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(parts);
+  // dom
+  const hs=new THREE.Group();hs.position.set(9.5,0,0);scene.add(hs);
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.2,3),std(0xe8dcc8,{metalness:0,roughness:.9}));wall.position.y=1.1;hs.add(wall);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(2.7,1.5,4),std(0xb8461d,{metalness:0,roughness:.8}));roof.rotation.y=Math.PI/4;roof.position.y=2.95;hs.add(roof);
+  const winM=new THREE.MeshBasicMaterial({color:0xffd27a});[[-.8,1.3],[.8,1.3]].forEach(([x,yy])=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(.6,.6),winM);w.position.set(x,yy,1.51);hs.add(w);});
+  const door=new THREE.Mesh(new THREE.PlaneGeometry(.6,1.1),std(0x5b4030));door.position.set(0,.55,1.51);hs.add(door);
+  const hl=new THREE.PointLight(0xffd27a,1,6,2);hl.position.set(0,1.4,2.4);hs.add(hl);
+  ['🧥','🪥','🍬','🖍️','💊','🧱','⚽','🦆'].forEach((e,i)=>{const s=emojiSpr(e);s.userData.a=i/8*Math.PI*2;hs.add(s);houseSpr.push(s);});
+  scene.add(tube(V(4.7,.3,0),V(7.9,.3,0),.06,std(0x38e1d6,{emissive:0x0a3a38})));
+  const dl2=label('TVOJ DOM',null,'#38e1d6',1.8);dl2.position.set(0,4.3,0);hs.add(dl2);
+  curPos=V(18,12,24);curLook=V(0,4,0);cam.position.copy(curPos);
+ }
+ function spawn(p){p.x=(Math.random()-.5)*1.8;p.z=(Math.random()-.5)*1.8;if(p.x*p.x+p.z*p.z>1){p.x*=.6;p.z*=.6;}p.y=.9+Math.random()*.3;p.k=1+Math.floor(Math.random()*4);/*1..4 = nafta..plyny*/p.v=.6+Math.random()*.8;p.life=0;p.hold=0;return p;}
+ let hot,FRC,TMP,FRR;
+ function stepParts(dt){if(!hot){hot=new THREE.Color(0xff5a1f);FRR=FR.slice().reverse();FRC=FRR.map(f=>new THREE.Color(f.c));TMP=new THREE.Color();}const pos=pGeo.attributes.position.array,col=pGeo.attributes.color.array;const on=furnaceT>=30;
+  for(let i=0;i<pData.length;i++){const p=pData[i];const tgtY=.7+p.k*2.2+.35;   const allow=FRR[p.k];
+   const vap=furnaceT>=allow.hi||p.k===0; if(!vap){p.y=-50;}
+   else if(p.hold>0){p.hold-=dt;p.x*=1+dt*.4;p.z*=1+dt*.4;if(p.hold<=0)spawn(p);}
+   else{p.y+=p.v*dt*(RM?.4:1);p.x+=Math.sin(p.y*3+i)*dt*.1;if(p.y>=tgtY){p.y=tgtY;p.hold=.6+Math.random()*.6;}}
+   if(p.y<-10&&vap)spawn(p);
+   pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;const t=Math.min(1,(p.y-.9)/(tgtY-.9));const c=TMP.copy(hot).lerp(FRC[p.k],Math.max(0,t));col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true;}
+ function resize(){if(!R)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+ let lastT=0;
+ function loop(t){frameReq=requestAnimationFrame(loop);frame(t);}
+ function frame(t){const dt=Math.min(.05,Math.max(.001,(t-lastT)/1000||.016));lastT=t;const s=t/1000;
+  // kamera
+  const tp=V(...want.pos),tl=V(...want.look);const off=tp.clone().sub(tl);const sph=new THREE.Spherical().setFromVector3(off);sph.theta+=yaw;sph.phi=Math.min(Math.PI-.15,Math.max(.15,sph.phi+pitch));sph.radius*=zoom*Math.max(1,(window.FITK||1.45)/cam.aspect);const dest=tl.clone().add(new THREE.Vector3().setFromSpherical(sph));
+  const k=RM?1:1-Math.pow(.02,dt);curPos.lerp(dest,k);curLook.lerp(tl,k);cam.position.copy(curPos);cam.lookAt(curLook);
+  // efekty
+  const fk=.75+Math.sin(s*20)*.08+Math.sin(s*7.3)*.08;const heat=Math.min(1.4,furnaceT/370);furnaceLight.intensity=(1.2+fk)*heat;if(!RM)flames.forEach((f,i)=>{if(i)f.scale.set(1,(.7+Math.sin(s*(14+i*3))*.25)*heat+.1,1);});
+  if(!RM)flare.scale.set(1,1+Math.sin(s*11)*.2,1);beam.rotation.z=RM?0:Math.sin(s*1.6)*.28;
+  sections.forEach((m,i)=>{const isA=m.userData.frac===(STOPS[active]&&STOPS[active].frac);m.material.emissiveIntensity=isA?.7+(RM?0:Math.sin(s*3)*.2):.45;m.material.opacity=isA?.6:.42;});
+  houseSpr.forEach((sp,i)=>{const a=sp.userData.a+(RM?0:s*.35);sp.position.set(Math.cos(a)*2.9,2.0+(RM?0:Math.sin(s*1.5+i)*.35),Math.sin(a)*2.9);});
+  stepParts(dt);R.render(scene,cam);}
+ function initInput(){let drag=null,pinch=null;const el_=R.domElement;
+  el_.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,moved:0};el_.setPointerCapture(e.pointerId);});
+  el_.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));yaw=Math.max(-1.6,Math.min(1.6,drag.yaw-dx*.006));pitch=Math.max(-.6,Math.min(.6,drag.pitch-dy*.005));});
+  el_.addEventListener('pointerup',e=>{if(drag&&drag.moved<6)pickAt(e);drag=null;});
+  el_.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom*(1+Math.sign(e.deltaY)*.08)));},{passive:false});
+  el_.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),z:zoom};drag=null;}},{passive:true});
+  el_.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom=Math.max(.55,Math.min(1.8,pinch.z*pinch.d/d));}},{passive:true});
+  el_.addEventListener('touchend',()=>{pinch=null;});}
+ function pickAt(e){const r=R.domElement.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(m,cam);const hit=rc.intersectObjects(sections)[0];if(hit)openFrac(hit.object.userData.frac);}
+ return{
+  init(container){host=container;try{if(!window.THREE)throw 0;R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;container.prepend(R.domElement);build();initInput();new ResizeObserver(resize).observe(container);resize();ok=true;}catch(e){ok=false;console.error('3D init',e);container.prepend(el('div',{style:'position:absolute;inset:0;display:grid;place-items:center;padding:20px',html:heroSVG()}));}return ok;},
+  go(i){active=i;const s=STOPS[i];want.pos=s.cam;want.look=s.look;yaw=0;pitch=0;zoom=1;if(s.therm!=null&&!(i===1))furnaceT=Math.max(furnaceT,370);},
+  start(){if(!ok||running)return;running=true;lastT=performance.now();frameReq=requestAnimationFrame(loop);},
+  stop(){running=false;cancelAnimationFrame(frameReq);},
+  setFurnace(t){furnaceT=t;},
+  burst(fid){if(!ok)return;const k=FR.slice().reverse().findIndex(f=>f.id===fid);for(let i=0;i<pData.length;i+=3){if(pData[i].hold<=0)pData[i].k=Math.max(1,k);}},
+  frame(t){if(ok)frame(t);},look(p,l,y){want.pos=p;want.look=l;yaw=y||0;pitch=0;zoom=1;},setYaw(y){yaw=y;},snap(){curPos.copy(V(...want.pos));curLook.copy(V(...want.look));},
+  get ok(){return ok;}
+ };
+})();
+
+/* ================== obrazovky ================== */
+let cur=0;
+const unlocked=i=>i===0||!!S.done[STOPS[i-1].id];
+const doneCount=()=>STOPS.filter(s=>S.done[s.id]).length;
+function show(id){['home','lab','journey'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));if(id==='journey'){G.start();}else{G.stop();try{speechSynthesis.cancel();}catch(e){}}window.scrollTo(0,0);}
+function renderHome(){
+  const n=doneCount();$('#homeProg').style.width=(n/STOPS.length*100)+'%';$('#homeProgT').textContent=`Hotovo ${n} z ${STOPS.length} zastávok`;
+  const sb=$('#startBtn');sb.innerHTML='';sb.append(n===0?'Vstúpiť do rafinérie':(n>=STOPS.length?'Prejsť vežu znova':'Pokračovať v ceste'),icEl('arrow'));
+  const r=$('#route');r.innerHTML='';
+  STOPS.forEach((s,i)=>{const lk=!unlocked(i);const b=el('button',{class:'stopc'+(lk?' lock':''),onclick:()=>{if(lk)return;openJourney(i);},'aria-label':s.name+(lk?' – zamknuté':'')},
+    el('span',{class:'n',style:`background:${s.c}`},String(i)),el('b',null,s.name),el('span',null,s.eb),lk?el('span',{class:'st',html:ic('lock','#93a1b8')}):null,S.done[s.id]?el('span',{class:'stamp'+(S.help[s.id]?' help':'')},S.help[s.id]?'S POMOCOU':'HOTOVO'):null);r.append(b);});
+  const lg=$('#labGridHome');lg.innerHTML='';LAB.forEach(p=>lg.append(labCard(p)));
+}
+function labCard(p){return el('button',{class:'labc',onclick:()=>openLab(p.id)},el('span',{class:'em'},p.em),el('div',null,el('b',null,p.n),el('span',null,p.goal),el('div',null,el('span',{class:'safety '+SAFE[p.s][0]},SAFE[p.s][1]))));}
+function renderLab(){const g=$('#labGrid');g.innerHTML='';LAB.forEach(p=>g.append(labCard(p)));}
+function openLab(id){const p=LAB.find(x=>x.id===id);openSheet(el('div',null,
+  el('div',{class:'eyebrow'},'Pokus · súvisí so zastávkou: '+p.link),el('h2',null,p.em+' '+p.n),el('p',{style:'color:var(--mu)'},p.goal),
+  el('span',{class:'safety '+SAFE[p.s][0]},SAFE[p.s][1]),
+  el('h3',{style:'margin-top:14px'},'Pomôcky'),el('ul',{class:'steps'},p.need.map(x=>el('li',null,x))),
+  el('h3',null,'Postup'),el('ol',{class:'steps'},p.steps.map(x=>el('li',null,x))),
+  el('h3',null,'Čo uvidíš'),el('p',null,p.see),el('h3',null,'Prečo'),el('p',null,rich(p.why)),
+  el('div',{class:'fact'},rich(p.s===3?'Bezpečnosť: acetón je prchavý a veľmi horľavý. Pokus je určený iba ako demonštrácia učiteľa v školskom laboratóriu s digestorom, s ochrannými okuliarmi a bez zdrojov zapálenia.':'Bezpečnosť: ropu, benzín ani riedidlá nikdy nezahrievaj a neprelievaj. Pri ohni musí byť dospelý celý čas pri pokuse.')),
+  el('button',{class:'btn sec sm noprint',onclick:()=>window.print()},icEl('print'),'Vytlačiť')));}
+
+function openFrac(fid){const f=frById(fid);const st=STOPS.find(s=>s.frac===fid);openSheet(el('div',null,el('div',{class:'eyebrow'},f.t+' · '+f.C),el('h2',{style:'color:'+f.c},f.n),el('p',null,rich(st.story.replace(/^/,''))),el('div',{class:'prods'},st.prods.map(p=>el('span',{class:'prod'},p)))));}
+
+/* sheet a slovník */
+let lastFocus=null;
+function openSheet(content){lastFocus=document.activeElement;$('#sheetC').innerHTML='';$('#sheetC').append(content);$('#sheet').classList.remove('hidden');$('#sheetBg').classList.remove('hidden');$('#sheetX').focus();}
+function closeSheet(){$('#sheet').classList.add('hidden');$('#sheetBg').classList.add('hidden');if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+function openGloss(k){if(k){openSheet(el('div',null,el('div',{class:'eyebrow'},'Slovník'),el('h2',null,k),el('p',{style:'font-size:17px'},GL[k]||''),el('button',{class:'btn sec sm',onclick:()=>openGloss()},icEl('book'),'Celý slovník')));return;}
+  const dl=el('dl',{class:'gloss'});GKEYS.slice().sort((a,b)=>a.localeCompare(b,'sk')).forEach(x=>dl.append(el('dt',null,x),el('dd',null,GL[x])));openSheet(el('div',null,el('div',{class:'eyebrow'},`Slovník · ${GKEYS.length} pojmov`),el('h2',null,'Slovník pojmov'),dl));}
+
+/* cesta */
+let introT=0;
+function openJourney(i){doInit();if(i==null){i=STOPS.findIndex(s=>!S.done[s.id]);if(i<0)i=0;}show('journey');gotoStop(i,true);}
+function gotoStop(i,first){cur=i;const s=STOPS[i];G.go(i);if(i===1&&!S.done.pec)G.setFurnace(100);else G.setFurnace(370);whoosh();
+  $('#hudStop').textContent=`ZASTÁVKA ${i} / ${STOPS.length-1} · ${s.name.toUpperCase()}`;
+  const mk=$('#thermMk');if(s.therm!=null){mk.style.display='';mk.style.top=(100-((s.therm-30)/(370-30))*100)+'%';}else mk.style.display='none';
+  if(!RM){const I=$('#intro');$('#inNum').textContent=i;$('#inEb').textContent=s.eb;$('#inNm').textContent=s.name;I.classList.add('on');clearTimeout(introT);introT=setTimeout(()=>I.classList.remove('on'),first?1300:1000);}
+  renderPanel();}
+function pickTask(s){const opts=s.tasks;let t=opts[0];if(opts.length>1){const avail=opts.filter(x=>x!==S.last[s.id]);t=pick(avail);}S.last[s.id]=t;save();return t;}
+function ringSVG(p){const C=2*Math.PI*19;return `<svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" stroke="#26324a" stroke-width="5" fill="none"/><circle cx="23" cy="23" r="19" stroke="#34d399" stroke-width="5" fill="none" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 23 23)" stroke-linecap="round"/><text x="23" y="27" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#e8eef8">${Math.round(p*100)}%</text></svg>`;}
+function renderPanel(){const P=$('#panel');P.innerHTML='';P.scrollTop=0;const s=STOPS[cur];
+  const pills=el('div',{class:'pills',role:'tablist'});
+  pills.append(el('button',{'aria-label':'Domov',html:ic('back'),onclick:()=>{renderHome();show('home');}}));
+  STOPS.forEach((x,i)=>{const lk=!unlocked(i);pills.append(el('button',{class:(i===cur?'on ':'')+(S.done[x.id]?'dn':''),disabled:lk,'aria-label':x.name,onclick:()=>gotoStop(i)},lk?icEl('lock'):(S.done[x.id]?icEl('check'):null),String(i)));});
+  P.append(pills);
+  P.append(el('div',{class:'stoph',html:ringSVG(doneCount()/STOPS.length)},el('div',null,el('div',{class:'eyebrow',style:'color:'+s.c},s.eb),el('h2',null,s.name))));
+  P.append(el('div',{class:'goal'},el('b',null,'🎯 Čo pochopíš: '),s.goal));
+  const bub=el('div',{class:'bubble'},rich(s.story),el('div',{class:'rd'},el('button',{class:'btn sec sm',onclick:()=>speak(s.story)},icEl('play'),'Prečítať')));
+  P.append(el('div',{class:'guide'},el('div',{class:'av',html:oliSVG(cur===7?'wow':'')}),bub));
+  P.append(el('div',{class:'eyebrow',style:'margin:4px 0 2px;color:var(--mu)'},'Čo z toho vzniká'),el('div',{class:'prods'},s.prods.map(p=>el('span',{class:'prod'},p))));
+  const fact=el('div',{class:'fact'});fact.innerHTML='<b>Vedeli ste?</b> ';fact.append(rich(s.fact.replace(/<\/?b>/g,'')));P.append(fact);
+  P.append(el('details',{class:'d3'},el('summary',null,'Čo je na 3D obrázku · poschodia veže'),el('p',{style:'margin:6px 0'},s.d3),
+    el('div',{class:'frb'},FR.map(f=>el('button',{style:'--c:'+f.c,onclick:()=>openFrac(f.id)},f.n)))));
+  HELP=false;
+  const tid=pickTask(s);const tk=T[tid];
+  const card=el('div',{class:'card task'},el('div',{class:'eyebrow'},'Úloha'),el('h3',null,tk.n));P.append(card);
+  const lab=LAB.find(l=>l.id===s.lab);
+  tk.run(card,()=>finish(s,card,lab),s);
+}
+function finish(s,card,lab){const was=!!S.done[s.id];S.done[s.id]=true;S.help[s.id]=(S.help[s.id]===false)?false:HELP;save();
+  const i=STOPS.indexOf(s);const box=el('div',{class:'donebox'},el('h3',null,i===STOPS.length-1?'🏅 Cesta je hotová! Ešte záverečný test.':(was?'Zastávka splnená':'Odomkla sa ďalšia zastávka!')),el('div',{style:'font-size:13px;color:var(--mu)'},HELP?'Vyriešené s pomocou – skús si neskôr úlohu zopakovať samostatne.':'Vyriešené samostatne. 👏'));
+  const row=el('div',{class:'row'});
+  if(i<STOPS.length-1)row.append(el('button',{class:'btn',onclick:()=>gotoStop(i+1)},'Ďalej: '+STOPS[i+1].name,icEl('arrow')));
+  else{row.append(el('button',{class:'btn',onclick:renderExam},'Záverečný test',icEl('arrow')));if(S.exam)row.append(el('button',{class:'btn sec sm',onclick:showBadge},'Odznak'));}
+  row.append(el('button',{class:'btn sec sm',onclick:()=>renderPanel()},icEl('redo'),'Skús inú úlohu'));
+  box.append(row);
+  if(lab)box.append(el('div',{class:'row'},el('button',{class:'btn tq sm',onclick:()=>openLab(lab.id)},lab.em+' Pokus: '+lab.n)));
+  card.append(box);setTimeout(()=>box.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'}),250);
+  // aktualizuj pilulky
+  const pills=$('#panel .pills');if(pills){pills.querySelectorAll('button').forEach((b,k)=>{if(k>0){const j=k-1;b.disabled=!unlocked(j);}});}
+  const ring=$('#panel .ring');if(ring)ring.outerHTML=ringSVG(doneCount()/STOPS.length);
+}
+function showBadge(){const d=new Date();const ds=`${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()}`;
+  const nm=el('div',{class:'nm'},S.name||'Tvoje meno');const inp=el('input',{class:'noprint',placeholder:'Napíš svoje meno',value:S.name||'','aria-label':'Meno',oninput:e=>{S.name=e.target.value.slice(0,40);nm.textContent=S.name||'Tvoje meno';save();}});
+  openSheet(el('div',{class:'badge'},el('div',{style:'width:110px;margin:0 auto',html:oliSVG('wow')}),el('div',{class:'eyebrow'},'Odznak Zavretej školy'),el('h2',null,'Majster rafinérie'),nm,
+   el('p',{style:'color:var(--mu)'},'prešiel/prešla celou ropnou vežou: ložisko, pec, frakčná destilácia, krakovanie, plasty a dom z ropy.'),
+   el('div',{class:'mono',style:'font-size:14px;margin:6px 0'},`Zastávky samostatne: ${STOPS.filter(x=>S.done[x.id]&&!S.help[x.id]).length} z ${STOPS.length}`+(S.exam?` · záverečný test: ${S.exam.ok} z ${S.exam.n}`:'')),
+   el('div',{class:'chips',style:'justify-content:center;margin:10px 0'},FR.map(f=>el('span',{class:'chip',style:'border-color:'+f.c+';color:'+f.c},f.n))),
+   el('div',{class:'mono',style:'font-size:12px;color:var(--mu)'},ds+' · www.zavretaskola.sk'),
+   el('div',{class:'row noprint',style:'justify-content:center'},inp),
+   el('div',{class:'row noprint',style:'justify-content:center'},el('button',{class:'btn',onclick:()=>window.print()},icEl('print'),'Vytlačiť'),el('button',{class:'btn sec',onclick:()=>{S.done={};S.last={};S.help={};S.exam=null;save();closeSheet();renderHome();show('home');}},icEl('redo'),'Nová cesta s inými úlohami'))));}
+
+/* ================== štart ================== */
+$('#labBtn').innerHTML=ic('flask');$('#glossBtn').innerHTML=ic('book');$('#sheetX').innerHTML=ic('x');$('#labBack').innerHTML=ic('back')+' Späť';
+const sndIc=()=>$('#sndBtn').innerHTML=ic(S.snd?'son':'soff');sndIc();
+$('#sndBtn').onclick=()=>{S.snd=!S.snd;save();sndIc();if(S.snd)beep(1);};
+$('#glossBtn').onclick=()=>openGloss();
+const goLab=()=>{renderLab();show('lab');};
+$('#labBtn').onclick=goLab;$('#labBtn2').onclick=goLab;$('#labBack').onclick=()=>{renderHome();show('home');};
+$('#logoBtn').onclick=()=>{renderHome();show('home');};
+$('#startBtn').onclick=()=>{if(doneCount()>=STOPS.length){S.done={};S.help={};save();}openJourney();};
+$('#sheetBg').onclick=closeSheet;$('#sheetX').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').classList.contains('hidden'))closeSheet();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)G.stop();else if(!$('#journey').classList.contains('hidden'))G.start();});
+$('#heroScene').innerHTML=heroSVG();if(RM){try{$('#heroScene svg').pauseAnimations();}catch(e){}}
+let inited=false;const doInit=()=>{if(inited)return;inited=true;G.init($('#view'));if(!$('#journey').classList.contains('hidden'))G.start();};
+try{document.fonts.ready.then(doInit);}catch(e){}setTimeout(doInit,1500);
+renderHome();
+</script>
+</body>
+</html>
